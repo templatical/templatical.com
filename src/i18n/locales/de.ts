@@ -802,7 +802,7 @@ const de: MessageSchema = {
             i18n: {
                 title: 'Internationalisierung',
                 description:
-                    'Sieben Sprachen eingebaut — Englisch, Deutsch, Portugiesisch (BR), Spanisch, Katalanisch, Französisch und Niederländisch — im Editor und in der Medien-Bibliothek. Für jede weitere Sprache genügt eine Datei.',
+                    'Eingebaute Übersetzungen für Editor und Medien-Bibliothek: Englisch, Deutsch, Portugiesisch (BR), Spanisch, Katalanisch, Französisch, Niederländisch, Japanisch, Dänisch, Polnisch, Rumänisch, Russisch und Türkisch. Für jede weitere Sprache genügt eine Datei.',
             },
             undoRedo: {
                 title: 'Rückgängig / Wiederholen',
