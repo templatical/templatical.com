@@ -789,7 +789,7 @@ export default {
             i18n: {
                 title: 'Internationalization',
                 description:
-                    'Seven locales built in — English, German, Portuguese (BR), Spanish, Catalan, French, and Dutch — across the editor and the media library. Drop in a file for any other language.',
+                    'Built-in translations for the editor and the media library: English, German, Portuguese (BR), Spanish, Catalan, French, Dutch, Japanese, Danish, Polish, Romanian, Russian and Turkish. Drop in a file for any other language.',
             },
             undoRedo: {
                 title: 'Undo / Redo',
