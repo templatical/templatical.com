@@ -18,7 +18,7 @@ describe('head ownership', () => {
 */
 describe('@unhead/vue', () => {
     it('stays on the version vite-ssg renders heads with', () => {
-        expect(pkg.dependencies['@unhead/vue']).toBe('2.1.17');
+        expect(pkg.dependencies['@unhead/vue']).toBe('2.1.19');
         expect(pkg.devDependencies['vite-ssg']).toBe('28.3.0');
     });
 });
