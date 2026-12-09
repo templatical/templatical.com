@@ -1,0 +1,5 @@
+# Cloudflare Pages response headers. The home page names /llms.txt, the
+# curated index for agents, so a client reading headers finds it without
+# parsing the HTML (RFC 8288).
+/
+  Link: </llms.txt>; rel="describedby"; type="text/plain"
