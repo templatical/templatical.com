@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import robots from '../../public/robots.txt?raw';
 import headers from '../../public/_headers?raw';
+import redirects from '../../public/_redirects?raw';
 
 const directives = (file: string) =>
     file.split('\n').filter((line) => line.trim() !== '' && !line.startsWith('#'));
@@ -28,6 +29,14 @@ describe('_headers', () => {
         expect(directives(headers)).toEqual([
             '/',
             '  Link: </llms.txt>; rel="describedby"; type="text/plain"',
+        ]);
+    });
+});
+
+describe('_redirects', () => {
+    it('sends the Agent Skills index and archive to the docs, which build them', () => {
+        expect(directives(redirects)).toEqual([
+            '/.well-known/agent-skills/* https://docs.templatical.com/.well-known/agent-skills/:splat 301',
         ]);
     });
 });

@@ -1,0 +1,3 @@
+# The Agent Skill is published by the docs build, which owns its archive and
+# digest; `npx skills add templatical.com` reaches it through this redirect.
+/.well-known/agent-skills/* https://docs.templatical.com/.well-known/agent-skills/:splat 301
