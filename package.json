@@ -34,7 +34,7 @@
     "@templatical/types": "^0.63.5",
     "@types/node": "26.6.11",
     "@vitejs/plugin-vue": "6.1.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
