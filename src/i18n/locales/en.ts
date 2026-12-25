@@ -2016,6 +2016,7 @@ export default {
         links: {
             migration: 'Migrating from 0.x to 1.0',
             versioning: 'Versioning policy',
+            agentSkill: 'Templatical Agent Skill',
         },
         semver: {
             headline: 'What 1.0 means: semantic versioning',
@@ -2082,7 +2083,15 @@ export default {
         },
         upgrade: {
             headline: 'How to upgrade from 0.x',
-            lead: 'The migration guide lists every breaking change with its replacement. For a team that runs its own backend and several editors, the order matters:',
+            skillLead:
+                'The recommended path is the Templatical Agent Skill. Install it in your project:',
+            skillUpdate:
+                'If it is already installed, update it instead: a copy from before 1.0 does not know the 1.0 changes.',
+            skillPrompt:
+                'Then ask your coding agent to “upgrade Templatical to 1.0”. The skill reads the migration guide and the changelog, finds each changed name in your code, and proposes the edits with their replacements. It waits for your approval before it changes anything, then checks the result with your app’s typecheck and build and with templatical validate.',
+            rolloutLead:
+                'The skill changes code. The rollout order stays your job, and the skill’s proposal names it. For a team that runs its own backend and several editors, the order matters:',
+            manual: 'To upgrade by hand, follow the migration guide: it lists every breaking change with its replacement.',
             steps: [
                 'Read the migration guide, then install every Templatical package at the same 1.x version.',
                 'Back up stored templates before a 1.0 backend writes to them: the first save migrates a template to the current schema, which a pre-1.0 stack misreads.',

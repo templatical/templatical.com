@@ -2028,6 +2028,7 @@ const de: MessageSchema = {
         links: {
             migration: 'Migration von 0.x auf 1.0',
             versioning: 'Versionierungsrichtlinie',
+            agentSkill: 'Templatical Agent Skill',
         },
         semver: {
             headline: 'Was 1.0 bedeutet: semantische Versionierung',
@@ -2094,7 +2095,15 @@ const de: MessageSchema = {
         },
         upgrade: {
             headline: 'Upgrade von 0.x',
-            lead: 'Die Migrationsanleitung listet jede inkompatible Änderung mit ihrem Ersatz. Für ein Team mit eigenem Backend und mehreren Editoren zählt die Reihenfolge:',
+            skillLead:
+                'Der empfohlene Weg ist der Templatical Agent Skill. Installieren Sie ihn in Ihrem Projekt:',
+            skillUpdate:
+                'Ist er bereits installiert, aktualisieren Sie ihn stattdessen: Eine Kopie von vor 1.0 kennt die Änderungen in 1.0 nicht.',
+            skillPrompt:
+                'Bitten Sie dann Ihren Coding-Agenten, „Templatical auf 1.0 zu aktualisieren“. Der Skill liest die Migrationsanleitung und das Changelog, findet jeden geänderten Namen in Ihrem Code und schlägt die Änderungen mit ihrem Ersatz vor. Er wartet auf Ihre Freigabe, bevor er etwas ändert, und prüft das Ergebnis danach mit dem Typecheck und Build Ihrer App und mit templatical validate.',
+            rolloutLead:
+                'Der Skill ändert Code. Die Reihenfolge des Rollouts bleibt Ihre Aufgabe, und der Vorschlag des Skills nennt sie. Für ein Team mit eigenem Backend und mehreren Editoren zählt die Reihenfolge:',
+            manual: 'Für ein Upgrade von Hand folgen Sie der Migrationsanleitung: Sie listet jede inkompatible Änderung mit ihrem Ersatz.',
             steps: [
                 'Lesen Sie die Migrationsanleitung und installieren Sie dann alle Templatical-Pakete in derselben 1.x-Version.',
                 'Sichern Sie gespeicherte Templates, bevor ein 1.0-Backend in sie schreibt: Das erste Speichern migriert ein Template auf das aktuelle Schema, das ein Stack vor 1.0 falsch liest.',

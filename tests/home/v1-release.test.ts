@@ -6,6 +6,7 @@ import { LOCALIZED_URLS } from '@/lib/urls';
 import { RELEASE_AREAS, STABLE_RELEASE, STABLE_RELEASE_PATH, releaseDate } from '@/lib/v1-release';
 import { routes } from '@/router';
 import heroSection from '@/components/HeroSection.vue?raw';
+import releasePage from '@/pages/ReleaseV1.vue?raw';
 
 const at = (iso: string) => Date.parse(iso);
 
@@ -71,6 +72,34 @@ describe('1.0 announcement copy', () => {
         });
     });
 
+    it('recommends the Agent Skill, with its install command and docs link, in both locales', () => {
+        expect(LOCALIZED_URLS.agentSkillDocs).toEqual({
+            en: 'https://docs.templatical.com/guide/agent-skill',
+            de: 'https://docs.templatical.com/de/guide/agent-skill',
+        });
+        // The commands are locale-independent code on the page, outside i18n, so
+        // both locales render the same strings; the link resolves per locale.
+        expect(releasePage).toContain(
+            "const skillInstallCommand = 'npx skills add templatical/sdk';",
+        );
+        expect(releasePage).toContain(
+            "const skillUpdateCommand = 'npx skills update templatical';",
+        );
+        expect(releasePage).toContain('{{ skillInstallCommand }}');
+        expect(releasePage).toContain('{{ skillUpdateCommand }}');
+        expect(releasePage).toContain(':href="localizedUrl(\'agentSkillDocs\', locale)"');
+        expect(releasePage).toContain(':href="localizedUrl(\'migratingTo1Docs\', locale)"');
+
+        for (const locale of [en, de]) {
+            const { upgrade, links } = locale.releaseV1;
+            expect(links.agentSkill).toBe('Templatical Agent Skill');
+            expect(upgrade.skillLead).toMatch(/Templatical Agent Skill/);
+            expect(upgrade.skillPrompt).toMatch(/templatical validate/);
+            expect(upgrade.steps).toHaveLength(5);
+        }
+        expect(en.releaseV1.upgrade.skillPrompt).toContain('“upgrade Templatical to 1.0”');
+    });
+
     it('has a title and body for every area, in both locales', () => {
         for (const { key } of RELEASE_AREAS) {
             expect(en.releaseV1.areas[key].title, key).not.toBe('');
@@ -112,7 +141,11 @@ describe('1.0 announcement copy', () => {
             ...Object.values(locale.releaseV1.changes),
             ...Object.values(locale.releaseV1.areas).flatMap(({ title, body }) => [title, body]),
             locale.releaseV1.upgrade.headline,
-            locale.releaseV1.upgrade.lead,
+            locale.releaseV1.upgrade.skillLead,
+            locale.releaseV1.upgrade.skillUpdate,
+            locale.releaseV1.upgrade.skillPrompt,
+            locale.releaseV1.upgrade.rolloutLead,
+            locale.releaseV1.upgrade.manual,
         ];
         for (const message of [...compiled(en), ...compiled(de)]) {
             expect(message.replace('{date}', ''), message).not.toMatch(/[{}@|]/);
