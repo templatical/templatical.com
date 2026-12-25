@@ -2041,7 +2041,7 @@ export default {
         areas: {
             templates: {
                 title: 'Stored templates and schema versions',
-                body: 'Templates carry a required schemaVersion. The editor, the renderer, the linters and the CLI migrate content stored before 1.0 when they load it, so older templates keep loading and rendering. migrateTemplate() migrates content in your own code, templatical migrate <file> --write rewrites a stored file, and content written by a newer SDK is refused instead of guessed at.',
+                body: 'Templates carry a required schemaVersion. The editor, the renderer, the linters and the CLI migrate content stored before 1.0 when they load it, so older templates keep loading and rendering. migrateTemplate() migrates content in your own code, templatical migrate --write rewrites a stored file, and content written by a newer SDK is refused instead of guessed at.',
             },
             tables: {
                 title: 'Rich-text table cells and column spans',
@@ -2088,7 +2088,7 @@ export default {
                 'Back up stored templates before a 1.0 backend writes to them: the first save migrates a template to the current schema, which a pre-1.0 stack misreads.',
                 'Upgrade the editors of anyone working on tables before the backend: a pre-1.0 editor’s partial patch to a table is refused.',
                 'Deploy the editor and your AI backend together, since the AI wire has no fallback for the old header or route.',
-                'Run templatical validate over stored templates in CI: it reports a file stored at an older schemaVersion, and templatical migrate <file> --write rewrites it.',
+                'Run templatical validate over stored templates in CI: it reports a file stored at an older schemaVersion, and templatical migrate --write rewrites it.',
             ],
         },
     },

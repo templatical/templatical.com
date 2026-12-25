@@ -4,37 +4,15 @@ import type { ChangelogVersion } from '@/composables/useChangelog';
  * The 1.0 announcement: the home hero link and the /changelog/1-0 page.
  *
  * This branch is prepared before 1.0.0 publishes and merged after it. The hero link
- * reads the build-time changelog, so a build that runs before 1.0.0 is in
- * `changelog.json` (a PR preview, or a merge that lands too early) renders no link.
+ * follows the countdown link's rule (`STABLE_LAUNCH` in launch-promotion.ts): it
+ * shows for 30 days from the 1.0.0 date in the build-time changelog, so a build
+ * without 1.0.0 in `changelog.json` (a PR preview, or an early merge) shows none.
  */
 export const STABLE_RELEASE = '1.0.0';
 
 export const STABLE_RELEASE_PATH = '/changelog/1-0';
 
-type Versioned = Pick<ChangelogVersion, 'version'>;
 type Dated = Pick<ChangelogVersion, 'version' | 'date'>;
-
-/** `major.minor.patch` as numbers, or null for anything else, a prerelease included. */
-function parseRelease(version: string): [number, number, number] | null {
-    const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
-    return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
-}
-
-function atOrAfter(version: string, release: string): boolean {
-    const a = parseRelease(version);
-    const b = parseRelease(release);
-    if (!a || !b) return false;
-    for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
-    return true;
-}
-
-/**
- * True when any changelog version is `release` or later. Order-independent, so it
- * does not trust the feed's sort, and false for an empty or failed feed.
- */
-export function hasReleased(versions: readonly Versioned[], release = STABLE_RELEASE): boolean {
-    return versions.some(({ version }) => atOrAfter(version, release));
-}
 
 /** The release's `YYYY-MM-DD` date, or null when it is not in the feed's window or undated. */
 export function releaseDate(versions: readonly Dated[], release = STABLE_RELEASE): string | null {

@@ -2053,7 +2053,7 @@ const de: MessageSchema = {
         areas: {
             templates: {
                 title: 'Gespeicherte Templates und Schemaversionen',
-                body: 'Templates tragen ein verpflichtendes schemaVersion. Editor, Renderer, Linter und CLI migrieren vor 1.0 gespeicherte Inhalte beim Laden, sodass ältere Templates weiterhin laden und rendern. migrateTemplate() migriert Inhalte in Ihrem eigenen Code, templatical migrate <file> --write schreibt eine gespeicherte Datei neu, und Inhalte, die ein neueres SDK geschrieben hat, werden abgelehnt statt erraten.',
+                body: 'Templates tragen ein verpflichtendes schemaVersion. Editor, Renderer, Linter und CLI migrieren vor 1.0 gespeicherte Inhalte beim Laden, sodass ältere Templates weiterhin laden und rendern. migrateTemplate() migriert Inhalte in Ihrem eigenen Code, templatical migrate --write schreibt eine gespeicherte Datei neu, und Inhalte, die ein neueres SDK geschrieben hat, werden abgelehnt statt erraten.',
             },
             tables: {
                 title: 'Rich-Text-Tabellenzellen und Spaltenspannen',
@@ -2100,7 +2100,7 @@ const de: MessageSchema = {
                 'Sichern Sie gespeicherte Templates, bevor ein 1.0-Backend in sie schreibt: Das erste Speichern migriert ein Template auf das aktuelle Schema, das ein Stack vor 1.0 falsch liest.',
                 'Aktualisieren Sie die Editoren aller, die an Tabellen arbeiten, vor dem Backend: Der Teil-Patch eines Editors vor 1.0 an einer Tabelle wird abgelehnt.',
                 'Deployen Sie Editor und KI-Backend gemeinsam, da das KI-Protokoll keinen Fallback für den alten Header oder die alte Route hat.',
-                'Führen Sie templatical validate in der CI über gespeicherte Templates aus: Es meldet eine Datei, die mit einer älteren schemaVersion gespeichert ist, und templatical migrate <file> --write schreibt sie neu.',
+                'Führen Sie templatical validate in der CI über gespeicherte Templates aus: Es meldet eine Datei, die mit einer älteren schemaVersion gespeichert ist, und templatical migrate --write schreibt sie neu.',
             ],
         },
     },

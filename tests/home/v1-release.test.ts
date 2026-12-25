@@ -1,38 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import de from '@/i18n/locales/de';
 import en from '@/i18n/locales/en';
+import { STABLE_LAUNCH, launchExpiry, launchIsActive } from '@/lib/launch-promotion';
 import { LOCALIZED_URLS } from '@/lib/urls';
-import {
-    RELEASE_AREAS,
-    STABLE_RELEASE,
-    STABLE_RELEASE_PATH,
-    hasReleased,
-    releaseDate,
-} from '@/lib/v1-release';
+import { RELEASE_AREAS, STABLE_RELEASE, STABLE_RELEASE_PATH, releaseDate } from '@/lib/v1-release';
 import { routes } from '@/router';
 import heroSection from '@/components/HeroSection.vue?raw';
 
-describe('1.0 hero link gate', () => {
-    it('stays hidden while the changelog tops out below 1.0.0', () => {
-        expect(hasReleased([{ version: '0.67.8' }, { version: '0.67.7' }])).toBe(false);
-        expect(hasReleased([{ version: '0.99.99' }])).toBe(false);
+const at = (iso: string) => Date.parse(iso);
+
+describe('1.0 hero link window', () => {
+    const released = [
+        { version: '1.0.0', date: '2027-01-04' },
+        { version: '0.67.8', date: '2026-12-24' },
+    ];
+
+    it('names the 1.0.0 release and the 30-day rule the countdown link uses', () => {
+        expect(STABLE_LAUNCH).toEqual({ version: STABLE_RELEASE, days: 30 });
     });
 
-    it('shows from 1.0.0 on, whatever order the feed uses', () => {
-        expect(hasReleased([{ version: '1.0.0' }, { version: '0.67.8' }])).toBe(true);
-        expect(hasReleased([{ version: '0.67.8' }, { version: '1.2.3' }])).toBe(true);
-        expect(hasReleased([{ version: '2.0.0' }])).toBe(true);
+    it('stays hidden while the changelog has no 1.0.0 entry', () => {
+        const before = [{ version: '0.67.8', date: '2026-12-24' }];
+        expect(launchIsActive(before, STABLE_LAUNCH, at('2026-12-25T12:00:00Z'))).toBe(false);
+        expect(launchIsActive([], STABLE_LAUNCH, at('2027-01-05T00:00:00Z'))).toBe(false);
+        expect(
+            launchIsActive([{ version: '1.0.0', date: null }], STABLE_LAUNCH, at('2027-01-05')),
+        ).toBe(false);
     });
 
-    it('stays hidden for a prerelease, a malformed version or a failed feed', () => {
-        expect(hasReleased([{ version: '1.0.0-rc.1' }])).toBe(false);
-        expect(hasReleased([{ version: 'v1.0.0' }])).toBe(false);
-        expect(hasReleased([])).toBe(false);
+    it('shows from the 1.0.0 date until the start of day 30 in UTC', () => {
+        expect(launchIsActive(released, STABLE_LAUNCH, at('2027-01-03T23:59:59Z'))).toBe(false);
+        expect(launchIsActive(released, STABLE_LAUNCH, at('2027-01-04T00:00:00Z'))).toBe(true);
+        expect(launchExpiry(released, STABLE_LAUNCH)).toBe(at('2027-02-03T00:00:00Z'));
+        expect(launchIsActive(released, STABLE_LAUNCH, at('2027-02-02T23:59:59Z'))).toBe(true);
+        expect(launchIsActive(released, STABLE_LAUNCH, at('2027-02-03T00:00:00Z'))).toBe(false);
     });
 
-    it('gates the hero link on hasReleased and points it at the announcement route', () => {
-        expect(STABLE_RELEASE).toBe('1.0.0');
-        expect(heroSection).toContain('hasReleased(versions.value)');
+    it('wires the hero link to that window and to the announcement route', () => {
+        expect(heroSection).toContain('refreshLaunch(showStableLaunch, STABLE_LAUNCH)');
         expect(heroSection).toMatch(/v-if="showStableLaunch"\s+:to="STABLE_RELEASE_PATH"/);
         expect(routes.map((route) => route.path)).toContain(STABLE_RELEASE_PATH);
     });
@@ -111,6 +116,8 @@ describe('1.0 announcement copy', () => {
         ];
         for (const message of [...compiled(en), ...compiled(de)]) {
             expect(message.replace('{date}', ''), message).not.toMatch(/[{}@|]/);
+            // vue-i18n warns "Detected HTML" on any `<…>`, such as a `<file>` placeholder.
+            expect(message, message).not.toMatch(/<[a-z]/i);
         }
     });
 });

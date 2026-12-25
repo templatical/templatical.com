@@ -2,9 +2,15 @@
 import { URLS, localizedUrl } from '@/lib/urls';
 import { useBundleSize } from '@/composables/useBundleSize';
 import { useChangelog } from '@/composables/useChangelog';
-import { COUNTDOWN_LAUNCH, launchExpiry, launchIsActive } from '@/lib/launch-promotion';
-import { STABLE_RELEASE_PATH, hasReleased } from '@/lib/v1-release';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import {
+    COUNTDOWN_LAUNCH,
+    STABLE_LAUNCH,
+    launchExpiry,
+    launchIsActive,
+    type Launch,
+} from '@/lib/launch-promotion';
+import { STABLE_RELEASE_PATH } from '@/lib/v1-release';
+import { computed, onMounted, onUnmounted, ref, type Ref } from 'vue';
 import { useClipboard } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import GitHubStarButton from './GitHubStarButton.vue';
@@ -19,26 +25,32 @@ const { t, tm, locale } = useI18n();
 const heroBadges = computed(() => tm('home.hero.badges') as string[]);
 const { label: bundleLabel } = useBundleSize();
 const { versions } = useChangelog();
+// Both links are dated: each shows from its release's changelog date for
+// `launch.days` days, decided after mount (the clock is the visitor's, not the
+// build's), and hides itself when the window closes while the page is open.
+const showStableLaunch = ref(false);
 const showCountdownLaunch = ref(false);
-// Build-time data, so unlike the dated countdown link this one prerenders: it is in
-// the HTML of the first build whose changelog.json lists 1.0.0, and in none before.
-const showStableLaunch = computed(() => hasReleased(versions.value));
-let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+const expiryTimers: ReturnType<typeof setTimeout>[] = [];
 
-function refreshCountdownLaunch(): void {
-    showCountdownLaunch.value = launchIsActive(versions.value, COUNTDOWN_LAUNCH);
-    if (!showCountdownLaunch.value) return;
-    const expiry = launchExpiry(versions.value, COUNTDOWN_LAUNCH);
+function refreshLaunch(shown: Ref<boolean>, launch: Launch): void {
+    shown.value = launchIsActive(versions.value, launch);
+    if (!shown.value) return;
+    const expiry = launchExpiry(versions.value, launch);
     if (expiry !== null) {
-        expiryTimer = setTimeout(
-            refreshCountdownLaunch,
-            Math.min(expiry - Date.now(), 2_147_483_647),
+        expiryTimers.push(
+            setTimeout(
+                () => refreshLaunch(shown, launch),
+                Math.min(expiry - Date.now(), 2_147_483_647),
+            ),
         );
     }
 }
 
-onMounted(refreshCountdownLaunch);
-onUnmounted(() => clearTimeout(expiryTimer));
+onMounted(() => {
+    refreshLaunch(showStableLaunch, STABLE_LAUNCH);
+    refreshLaunch(showCountdownLaunch, COUNTDOWN_LAUNCH);
+});
+onUnmounted(() => expiryTimers.forEach(clearTimeout));
 
 // Literal command, not translatable prose: the copy button reproduces it verbatim.
 const installCommand = 'npm install @templatical/editor';
