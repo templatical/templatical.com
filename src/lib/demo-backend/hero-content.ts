@@ -81,6 +81,10 @@ export const HERO_FREE_PLAN_CONDITION = {
 const zero = pad(0, 0, 0, 0);
 
 export const HERO_CONTENT = {
+    // CURRENT_SCHEMA_VERSION in 1.0, written as a literal because the installed
+    // @templatical/types is still 0.x. At 1 the table cells are inline HTML; the seed's
+    // cells are plain text with no `&`, `<` or `>`, so they read the same either way.
+    schemaVersion: 1,
     settings: {
         width: 600,
         backgroundColor: PAPER,

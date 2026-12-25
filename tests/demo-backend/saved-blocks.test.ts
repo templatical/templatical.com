@@ -88,4 +88,31 @@ describe('createSavedBlocksProvider', () => {
 
         await expect(update('nope', { name: 'x' })).rejects.toThrow(/nope/);
     });
+
+    it('stores schemaVersion from create() and update(), and returns it from list() (1.0)', async () => {
+        const { create, update, provider } = setup();
+        // The 1.0 editor sends schemaVersion; the installed 0.x types don't declare it yet.
+        const entry = await create({
+            name: 'Footer',
+            content: blocks('a'),
+            schemaVersion: 1,
+        } as Parameters<typeof create>[0]);
+
+        expect((entry as { schemaVersion?: number }).schemaVersion).toBe(1);
+        const [stored] = await provider.list();
+        expect((stored as { schemaVersion?: number }).schemaVersion).toBe(1);
+
+        await update(entry.id, { content: blocks('b'), schemaVersion: 2 } as Parameters<
+            typeof update
+        >[1]);
+        const [patched] = await provider.list();
+        expect((patched as { schemaVersion?: number }).schemaVersion).toBe(2);
+        expect(patched?.content).toEqual(blocks('b'));
+    });
+
+    it('leaves schemaVersion out when the editor sends none (a 0.x entry)', async () => {
+        const { create } = setup();
+        const entry = await create({ name: 'Footer', content: blocks('a') });
+        expect('schemaVersion' in entry).toBe(false);
+    });
 });

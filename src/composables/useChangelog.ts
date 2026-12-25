@@ -19,6 +19,9 @@ export interface ChangelogVersion {
 // Injected at build time by vite.config.ts; null when the fetch failed, which the
 // page renders as an unavailable state rather than as an empty changelog.
 declare const __CHANGELOG__: ChangelogVersion[] | null;
+// Earlier majors present in the feed but not rendered (see changelogWindow),
+// newest first; each links to its docs archive page.
+declare const __CHANGELOG_EARLIER_MAJORS__: number[];
 
 /**
  * Deep-links a version to its heading on the docs changelog.
@@ -179,6 +182,7 @@ export function useChangelog() {
     const versions = ref<ChangelogVersion[]>(__CHANGELOG__ ?? []);
     const isUnavailable = computed(() => versions.value.length === 0);
     const latest = computed<ChangelogVersion | null>(() => versions.value[0] ?? null);
+    const earlierMajors = ref<number[]>(__CHANGELOG_EARLIER_MAJORS__);
 
-    return { versions, isUnavailable, latest };
+    return { versions, isUnavailable, latest, earlierMajors };
 }

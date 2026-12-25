@@ -2,8 +2,15 @@
 import { URLS, localizedUrl } from '@/lib/urls';
 import { useBundleSize } from '@/composables/useBundleSize';
 import { useChangelog } from '@/composables/useChangelog';
-import { COUNTDOWN_LAUNCH, launchExpiry, launchIsActive } from '@/lib/launch-promotion';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import {
+    COUNTDOWN_LAUNCH,
+    STABLE_LAUNCH,
+    launchExpiry,
+    launchIsActive,
+    type Launch,
+} from '@/lib/launch-promotion';
+import { STABLE_RELEASE_PATH } from '@/lib/v1-release';
+import { computed, onMounted, onUnmounted, ref, type Ref } from 'vue';
 import { useClipboard } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import GitHubStarButton from './GitHubStarButton.vue';
@@ -18,23 +25,32 @@ const { t, tm, locale } = useI18n();
 const heroBadges = computed(() => tm('home.hero.badges') as string[]);
 const { label: bundleLabel } = useBundleSize();
 const { versions } = useChangelog();
+// Both links are dated: each shows from its release's changelog date for
+// `launch.days` days, decided after mount (the clock is the visitor's, not the
+// build's), and hides itself when the window closes while the page is open.
+const showStableLaunch = ref(false);
 const showCountdownLaunch = ref(false);
-let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+const expiryTimers: ReturnType<typeof setTimeout>[] = [];
 
-function refreshCountdownLaunch(): void {
-    showCountdownLaunch.value = launchIsActive(versions.value, COUNTDOWN_LAUNCH);
-    if (!showCountdownLaunch.value) return;
-    const expiry = launchExpiry(versions.value, COUNTDOWN_LAUNCH);
+function refreshLaunch(shown: Ref<boolean>, launch: Launch): void {
+    shown.value = launchIsActive(versions.value, launch);
+    if (!shown.value) return;
+    const expiry = launchExpiry(versions.value, launch);
     if (expiry !== null) {
-        expiryTimer = setTimeout(
-            refreshCountdownLaunch,
-            Math.min(expiry - Date.now(), 2_147_483_647),
+        expiryTimers.push(
+            setTimeout(
+                () => refreshLaunch(shown, launch),
+                Math.min(expiry - Date.now(), 2_147_483_647),
+            ),
         );
     }
 }
 
-onMounted(refreshCountdownLaunch);
-onUnmounted(() => clearTimeout(expiryTimer));
+onMounted(() => {
+    refreshLaunch(showStableLaunch, STABLE_LAUNCH);
+    refreshLaunch(showCountdownLaunch, COUNTDOWN_LAUNCH);
+});
+onUnmounted(() => expiryTimers.forEach(clearTimeout));
 
 // Literal command, not translatable prose: the copy button reproduces it verbatim.
 const installCommand = 'npm install @templatical/editor';
@@ -52,8 +68,15 @@ const { copy, copied, isSupported } = useClipboard({ source: installCommand });
             <GitHubStarButton
                 class="motion-safe:animate-fade-in motion-safe:[animation-delay:50ms]"
             />
+            <router-link
+                v-if="showStableLaunch"
+                :to="STABLE_RELEASE_PATH"
+                class="text-sm/6 text-primary-text underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+            >
+                {{ t('home.hero.stableLaunch') }}
+            </router-link>
             <a
-                v-if="showCountdownLaunch"
+                v-else-if="showCountdownLaunch"
                 :href="localizedUrl('countdownDocs', locale)"
                 class="text-sm/6 text-primary-text underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 rel="noopener noreferrer"

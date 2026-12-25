@@ -21,6 +21,7 @@
 - [Features](https://templatical.com/features): every editor capability and each backend provider, with links to their docs pages
 - [FAQ](https://templatical.com/faq): licence, commercial use, branding, frameworks, installation, migration, data location and CSS isolation
 - [Changelog](https://templatical.com/changelog): recent SDK releases by date, each linked to its full notes in the docs changelog
+- [Templatical 1.0](https://templatical.com/changelog/1-0): what semantic versioning from 1.0 covers, the breaking changes by area with their main renames, and the upgrade order from 0.x
 
 ## Compare and migrate
 
