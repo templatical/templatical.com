@@ -1965,7 +1965,7 @@ export default {
             eyebrow: 'Changelog',
             headline: 'What shipped, and when',
             subheadline:
-                'Every release is listed here with the packages it changed — all packages share one version number.',
+                'The latest releases of the current major version, each with the packages it changed — all packages share one version number.',
         },
         levels: {
             major: 'Breaking',
@@ -1977,19 +1977,25 @@ export default {
             gap: '{count} days',
         },
         cadence: {
-            summary: '{releases} releases in {days} days',
+            summary: '{releases} releases in {days}',
+            spanDays: '{count} day | {count} days',
             label: 'Release cadence: {releases} releases between {first} and {last}.',
             dayOne: '{date} — 1 release',
             dayMany: '{date} — {count} releases',
         },
         emptyVersion: 'No user-facing changes — released to keep the packages in step.',
         versionNotes: 'Read the full notes for {version}',
-        showingLatest: 'Showing the {count} most recent releases.',
+        showingLatest:
+            'Showing the latest {major}.x release. | Showing the {count} latest {major}.x releases.',
+        archive: {
+            lead: 'Earlier releases are on the docs archive pages:',
+            link: '{major}.x releases',
+        },
         fullHistory: {
             eyebrow: 'Every release',
             headline: 'Looking for an older version?',
             description:
-                'The docs changelog carries the full history back to the first release, with the complete notes for every entry.',
+                'The docs changelog lists every release with its complete notes: the current major on the main page, earlier majors on their archive pages.',
             docsCta: 'Full changelog',
             releasesCta: 'GitHub Releases',
         },

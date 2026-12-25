@@ -1976,7 +1976,7 @@ const de: MessageSchema = {
             eyebrow: 'Changelog',
             headline: 'Was veröffentlicht wurde — und wann',
             subheadline:
-                'Jedes Release steht hier mit den Paketen, die es verändert hat — alle Pakete teilen sich eine Versionsnummer.',
+                'Die neuesten Releases der aktuellen Hauptversion, jeweils mit den Paketen, die sie verändert haben — alle Pakete teilen sich eine Versionsnummer.',
         },
         levels: {
             major: 'Breaking',
@@ -1988,7 +1988,8 @@ const de: MessageSchema = {
             gap: '{count} Tage',
         },
         cadence: {
-            summary: '{releases} Releases in {days} Tagen',
+            summary: '{releases} Releases in {days}',
+            spanDays: '{count} Tag | {count} Tagen',
             label: 'Release-Takt: {releases} Releases zwischen {first} und {last}.',
             dayOne: '{date} — 1 Release',
             dayMany: '{date} — {count} Releases',
@@ -1996,12 +1997,17 @@ const de: MessageSchema = {
         emptyVersion:
             'Keine für Nutzer sichtbaren Änderungen — veröffentlicht, damit alle Pakete auf derselben Version bleiben.',
         versionNotes: 'Vollständige Notizen zu {version} lesen',
-        showingLatest: 'Die {count} neuesten Releases.',
+        showingLatest:
+            'Das neueste Release von {major}.x. | Die {count} neuesten Releases von {major}.x.',
+        archive: {
+            lead: 'Frühere Releases stehen auf den Archivseiten der Dokumentation:',
+            link: 'Releases {major}.x',
+        },
         fullHistory: {
             eyebrow: 'Alle Releases',
             headline: 'Suchen Sie eine ältere Version?',
             description:
-                'Das Changelog in der Dokumentation enthält die vollständige Historie bis zum ersten Release, jeweils mit den kompletten Notizen.',
+                'Das Changelog in der Dokumentation führt jedes Release mit den kompletten Notizen: die aktuelle Hauptversion auf der Hauptseite, frühere Hauptversionen auf ihren Archivseiten.',
             docsCta: 'Vollständiges Changelog',
             releasesCta: 'GitHub Releases',
         },

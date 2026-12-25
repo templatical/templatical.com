@@ -164,3 +164,11 @@ export function localizedUrl(key: keyof typeof LOCALIZED_URLS, locale: string): 
     const map = LOCALIZED_URLS[key];
     return (map as Record<string, string>)[locale] ?? map.en;
 }
+
+/**
+ * The docs archive page for an earlier major's releases. The docs generate one per
+ * earlier major, `changelog/v<N>`, in English only, so every locale links here.
+ */
+export function changelogArchiveUrl(major: number): string {
+    return `${URLS.changelog}/v${major}`;
+}
