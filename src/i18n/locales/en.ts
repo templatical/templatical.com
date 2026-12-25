@@ -121,6 +121,7 @@ export default {
             copyAriaLabel: 'Copy the install command',
             frameworkNote:
                 'Works in React, Svelte, Angular, Vue, and vanilla JS — one init() call, zero runtime dependencies.',
+            stableLaunch: 'Templatical 1.0: what changed and how to upgrade →',
             countdownLaunch: 'New: countdown blocks →',
             badges: [
                 'TypeScript-first',
@@ -480,8 +481,8 @@ export default {
             outcome: 'The editor looks like your product, and every new block starts on-brand.',
             features: [
                 '27 OKLch design tokens covering every surface',
-                'Light + dark theme overrides via the same theme.dark key',
-                'Custom fonts via --tpl-font-sans and --tpl-font-mono',
+                'Light + dark theme overrides via the same themeOverrides.dark key',
+                'Custom fonts via themeOverrides.fontFamily, the --tpl-user-font-family token',
                 'Tailwind 4 with `tpl:` prefix — no preflight, no style leaks',
                 'Per-block-type defaults: button, divider, spacer, image, social',
                 'Template defaults: width, background, font family',
@@ -542,7 +543,7 @@ export default {
             eyebrow: 'Assets',
             title: 'Bring your own media browser',
             description:
-                'A single onRequestMedia hook lets the editor open your media browser — S3, Cloudinary, your own CMS, anything. No vendor storage, no asset egress fees, no lock-in.',
+                'A single media.onRequest hook lets the editor open your media browser — S3, Cloudinary, your own CMS, anything. No vendor storage, no asset egress fees, no lock-in.',
             outcome: 'Reuse the asset pipeline you already run, end-to-end.',
             features: [
                 'One async hook returns { url, alt } — bring any backend',
@@ -640,7 +641,7 @@ export default {
                 'template-tools strings export and strings import exchange a language’s strings as JSON for a translation management system; XLIFF and CSV aren’t supported',
                 'The Beefree, Unlayer and Topol importers keep the source’s languages',
                 'Comments record their language; version history stays per template, and column structure can’t differ per language',
-                'The editor’s own UI language, init({ locale }), is separate from the template’s languages',
+                'The editor’s own UI language, init({ uiLocale }), is separate from the template’s languages',
             ],
             docsLabel: 'Localized templates guide',
         },
@@ -691,7 +692,7 @@ export default {
                 'Pass `false` on any mutation and the editor hides that control instead of disabling it',
                 'Folders come back as a flat list — the UI trees them via `parentId`',
                 'Bundled browser-local provider for demos — one line, no backend',
-                '`onRequestMedia` is a separate seam, not this store — set both and the callback wins',
+                '`media.onRequest` is a separate seam, not this store — set both and the callback wins',
             ],
             docsLabel: 'Media reference',
         },
@@ -978,7 +979,7 @@ export default {
                     },
                     storage: {
                         label: 'Image storage',
-                        us: 'Yours. The editor calls your onRequestMedia hook.',
+                        us: 'Yours. The editor calls your media.onRequest hook.',
                         them: 'Unlimited, hosted by them; your own cloud storage on higher plans',
                     },
                     frameworks: {
@@ -1386,7 +1387,7 @@ export default {
                     },
                     storage: {
                         label: 'Image storage',
-                        us: 'Yours. The editor calls your onRequestMedia hook.',
+                        us: 'Yours. The editor calls your media.onRequest hook.',
                         them: '30 GB free, 200 GB on Startup, unlimited from Business',
                     },
                     hosting: {
@@ -1683,7 +1684,7 @@ export default {
                     assets: {
                         label: 'Asset management',
                         them: 'Hosted file manager on every plan; your own storage behind it on paid plans; replacing the picker with your own UI needs the $3,000/mo tier',
-                        us: 'A built-in media library on any storage you plug in, or your own picker through the onRequestMedia hook — at no tier',
+                        us: 'A built-in media library on any storage you plug in, or your own picker through the media.onRequest hook — at no tier',
                     },
                     scope: {
                         label: 'Scope',
@@ -1906,7 +1907,7 @@ export default {
             },
             branding: {
                 question: 'Do I need to display "Powered by Templatical"?',
-                answer: "No. The editor renders a small footer credit by default, but it's opt-out — pass branding: false to init() to hide it. There is no forced header logo or other attribution surface in the editor UI.",
+                answer: "No. The editor renders a small footer credit by default, but it's opt-out — set chrome.branding to false in init() to hide it. There is no forced header logo or other attribution surface in the editor UI.",
             },
             frameworks: {
                 question: 'What frameworks are supported?',
@@ -1997,6 +1998,98 @@ export default {
             description:
                 'The release data could not be loaded when this page was built. The full changelog is always available in the docs.',
             cta: 'Open the docs changelog',
+        },
+    },
+    releaseV1: {
+        meta: {
+            title: 'Templatical 1.0 release and upgrade guide — Templatical',
+            description:
+                'Templatical 1.0 is the first stable release of the open-source email editor SDK. From 1.0, a breaking change comes only in a major release. What changed by area, and how to upgrade from 0.x.',
+        },
+        hero: {
+            eyebrow: 'Release',
+            headline: 'Templatical 1.0: the first stable release',
+            subheadline:
+                'Every Templatical package moves to 1.0.0 together. From 1.0, Templatical follows semantic versioning: a breaking change to the public API comes only in a major release.',
+            releasedOn: 'Released on {date}.',
+        },
+        links: {
+            migration: 'Migrating from 0.x to 1.0',
+            versioning: 'Versioning policy',
+        },
+        semver: {
+            headline: 'What 1.0 means: semantic versioning',
+            lead: 'The versioning policy defines the public API and what each kind of release may change in it.',
+            points: [
+                'A major release (2.0.0) is the only release that removes or renames anything public, makes a field or parameter required, or changes a default or documented behaviour.',
+                'A minor release (1.1.0) adds exports, options, events, commands, theme tokens and block types, and quality rules at warning or info severity.',
+                'A patch release (1.0.1) fixes bugs and documentation.',
+                'Every Templatical package is released at the same version number, even when only one of them changed.',
+                'The public API covers the package entries and their types, the init() options and the editor instance, the stored template JSON, the operations wire, the CLI and its JSON output, the theme tokens, the quality rule ids, the AI wire and the error codes. The internal entries, CSS classes, the editor’s DOM and the exact markup the renderer emits are not part of it.',
+                'A release that changes what a stored field means ships a migration step, and every entry point that loads stored content migrates it on load.',
+            ],
+            licence: 'Templatical is open source: every package is MIT-licensed.',
+        },
+        changes: {
+            headline: 'What changed in 1.0, by area',
+            lead: '1.0 collects the breaking changes held back for the major release. Each area names its main renames; the migration guide maps every change from the old name to the new one.',
+            renamesLabel: 'Renamed APIs',
+            becomes: 'becomes',
+            source: 'Every entry in 1.0, with the packages it changed, is in the',
+            sourceLink: 'docs changelog for 1.0.0.',
+        },
+        areas: {
+            templates: {
+                title: 'Stored templates and schema versions',
+                body: 'Templates carry a required schemaVersion. The editor, the renderer, the linters and the CLI migrate content stored before 1.0 when they load it, so older templates keep loading and rendering. migrateTemplate() migrates content in your own code, templatical migrate <file> --write rewrites a stored file, and content written by a newer SDK is refused instead of guessed at.',
+            },
+            tables: {
+                title: 'Rich-text table cells and column spans',
+                body: 'A table cell holds inline HTML: bold, italic, links, colours and merge tags, edited with the paragraph toolbar’s inline controls. Cells can span columns through colSpan. Cells stored before 1.0 are converted on load and render the same text.',
+            },
+            editorOptions: {
+                title: 'Editor options',
+                body: 'Options for the editor’s own interface are named for it: uiLocale and setUiTheme set the interface language and theme, while getLocale and setLocale stay the template’s content language. Theme overrides move to themeOverrides. The credit, the small-screen notice and the mobile overrides move under chrome, the media picker callback under media, and the remote-change callback under collaboration.',
+            },
+            theming: {
+                title: 'Theme tokens',
+                body: 'Every theme token ending in -light now ends in -subtle, and the matching ThemeOverrides keys follow, for primary, secondary, success, warning, danger and border. The colours are unchanged. themeOverrides also accepts radius, font family, shadow, ring, overlay and transition keys.',
+            },
+            errors: {
+                title: 'Errors',
+                body: 'SdkError and ThrottledError take an options object, and the isNotFound, isUnauthorized and isServerError getters give way to statusCode checks. Refusals that the editor, the renderer, the importers and the providers threw as a plain Error are now an SdkError with a code such as container_not_found, not_ready, render_unavailable or invalid_source.',
+            },
+            collaboration: {
+                title: 'Collaboration and the operations wire',
+                body: 'Every operation batch carries schemaVersion and origin (edit, undo, redo, ai or migration), and backends stamp and echo both. A collaboration provider’s join receives an AbortSignal. addBlock, moveBlock, findBlockLocation and the lock methods take object arguments, and a collaboration member is keyed by id.',
+            },
+            ai: {
+                title: 'AI wire',
+                body: 'The session header is Templatical-Session, and the translate route moves under /ai/. There is no fallback for the old header or route, so deploy the editor and your AI backend together.',
+            },
+            importers: {
+                title: 'Importers',
+                body: 'Every importer returns one shared report type from the types package: each entry has sourceType, blockType, status and an optional note, and customFonts is always present. Importers store colours in one canonical form, lowercase #rrggbb or rgba(), and the Beefree and Unlayer importers also accept JSON text.',
+            },
+            quality: {
+                title: 'Quality checks and the CLI',
+                body: 'Lint option categories follow the rule id prefixes (a11y, link, compat), and per-rule overrides live in one rules map keyed by rule id. Every CLI --json result is one envelope with ok, version, data and error, and ok is true exactly when the exit code is 0. validateTemplate returns issues with a rule id and a severity.',
+            },
+            packages: {
+                title: 'Packages and exports',
+                body: 'The core package declares Vue’s reactivity package as a peer dependency, so a headless install alongside Vue shares one reactivity instance; editor users install nothing extra. Social block names drop “Icons”, and helpers that only Templatical’s own packages use moved to internal entries, which semantic versioning does not cover.',
+            },
+        },
+        upgrade: {
+            headline: 'How to upgrade from 0.x',
+            lead: 'The migration guide lists every breaking change with its replacement. For a team that runs its own backend and several editors, the order matters:',
+            steps: [
+                'Read the migration guide, then install every Templatical package at the same 1.x version.',
+                'Back up stored templates before a 1.0 backend writes to them: the first save migrates a template to the current schema, which a pre-1.0 stack misreads.',
+                'Upgrade the editors of anyone working on tables before the backend: a pre-1.0 editor’s partial patch to a table is refused.',
+                'Deploy the editor and your AI backend together, since the AI wire has no fallback for the old header or route.',
+                'Run templatical validate over stored templates in CI: it reports a file stored at an older schemaVersion, and templatical migrate <file> --write rewrites it.',
+            ],
         },
     },
     notFound: {

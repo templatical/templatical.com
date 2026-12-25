@@ -148,6 +148,16 @@ export const LOCALIZED_URLS = {
         en: 'https://docs.templatical.com/getting-started/installation',
         de: 'https://docs.templatical.com/de/getting-started/installation',
     },
+    // The 1.0 announcement (/changelog/1-0). Both pages ship in the SDK's 1.0 release:
+    // the versioning policy in templatical/sdk#1647, the migration guide with it.
+    migratingTo1Docs: {
+        en: 'https://docs.templatical.com/guide/migrating-to-1',
+        de: 'https://docs.templatical.com/de/guide/migrating-to-1',
+    },
+    versioningDocs: {
+        en: 'https://docs.templatical.com/guide/versioning',
+        de: 'https://docs.templatical.com/de/guide/versioning',
+    },
 } as const;
 
 export function localizedUrl(key: keyof typeof LOCALIZED_URLS, locale: string): string {

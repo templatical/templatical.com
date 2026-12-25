@@ -3,6 +3,7 @@ import { URLS, localizedUrl } from '@/lib/urls';
 import { useBundleSize } from '@/composables/useBundleSize';
 import { useChangelog } from '@/composables/useChangelog';
 import { COUNTDOWN_LAUNCH, launchExpiry, launchIsActive } from '@/lib/launch-promotion';
+import { STABLE_RELEASE_PATH, hasReleased } from '@/lib/v1-release';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useClipboard } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
@@ -19,6 +20,9 @@ const heroBadges = computed(() => tm('home.hero.badges') as string[]);
 const { label: bundleLabel } = useBundleSize();
 const { versions } = useChangelog();
 const showCountdownLaunch = ref(false);
+// Build-time data, so unlike the dated countdown link this one prerenders: it is in
+// the HTML of the first build whose changelog.json lists 1.0.0, and in none before.
+const showStableLaunch = computed(() => hasReleased(versions.value));
 let expiryTimer: ReturnType<typeof setTimeout> | undefined;
 
 function refreshCountdownLaunch(): void {
@@ -52,8 +56,15 @@ const { copy, copied, isSupported } = useClipboard({ source: installCommand });
             <GitHubStarButton
                 class="motion-safe:animate-fade-in motion-safe:[animation-delay:50ms]"
             />
+            <router-link
+                v-if="showStableLaunch"
+                :to="STABLE_RELEASE_PATH"
+                class="text-sm/6 text-primary-text underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+            >
+                {{ t('home.hero.stableLaunch') }}
+            </router-link>
             <a
-                v-if="showCountdownLaunch"
+                v-else-if="showCountdownLaunch"
                 :href="localizedUrl('countdownDocs', locale)"
                 class="text-sm/6 text-primary-text underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 rel="noopener noreferrer"

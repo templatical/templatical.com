@@ -383,16 +383,16 @@ const german = await editor.toMjml({ locale: 'de' })`,
                 code: `const editor = await init({
   container: '#editor',
   uiTheme: 'auto',
-  theme: {
-    '--tpl-color-primary':    '#0d9488',
-    '--tpl-color-accent':     '#0ea5e9',
-    '--tpl-color-background': '#ffffff',
-    '--tpl-radius':           '10px',
-    '--tpl-font-sans':        'Inter, system-ui, sans-serif',
+  themeOverrides: {
+    primary:    '#0d9488',
+    secondary:  '#0ea5e9',
+    bg:         '#ffffff',
+    radius:     '10px',
+    fontFamily: 'Inter, system-ui, sans-serif',
     dark: {
-      '--tpl-color-primary':    '#22d3ee',
-      '--tpl-color-accent':     '#a78bfa',
-      '--tpl-color-background': '#0b1220',
+      primary:   '#22d3ee',
+      secondary: '#a78bfa',
+      bg:        '#0b1220',
     },
   },
 })`,
@@ -442,12 +442,12 @@ const german = await editor.toMjml({ locale: 'de' })`,
   shadowDom: true,
 
   // To project your brand across the shadow boundary, set
-  // --tpl-user-* CSS variables on the container (or any ancestor).
-  // They inherit through the shadow root.
-  theme: {
-    '--tpl-user-color-primary': '#0d9488',
-    '--tpl-user-font-sans':     'Inter, system-ui, sans-serif',
-    '--tpl-user-radius':        '10px',
+  // themeOverrides, or --tpl-user-* CSS variables on the container
+  // (or any ancestor): they inherit through the shadow root.
+  themeOverrides: {
+    primary:    '#0d9488',
+    fontFamily: 'Inter, system-ui, sans-serif',
+    radius:     '10px',
   },
 })`,
     },
@@ -465,23 +465,23 @@ const german = await editor.toMjml({ locale: 'de' })`,
   // Powered by the optional peer @templatical/quality.
   // Lazy-loaded on first use
   lint: {
-    accessibility: {
-      // Per-rule severity overrides — 'error' | 'warning' | 'info' | 'off'.
-      rules: {
-        'a11y.img-missing-alt':          'error',
-        'a11y.img-alt-is-filename':      'warning',
-        'a11y.link-target-blank-no-rel': 'off',
-      },
+    // Per-rule severity overrides — 'error' | 'warning' | 'info' | 'off'.
+    rules: {
+      'a11y.img-missing-alt':          'error',
+      'a11y.img-alt-is-filename':      'warning',
+      'a11y.link-target-blank-no-rel': 'off',
+    },
+    a11y: {
       thresholds: {
         minFontSize:      16,
         minTouchTargetPx: 44,
       },
     },
-    links: {
+    link: {
       nonProductionHosts: ['*.staging.*', '*.preview.*'],
     },
     // Set any linter to false to skip it entirely — e.g. structure: false.
-    // Or set disabled: true to disable all lint checks.
+    // Or pass lint: false to skip every check and never load the package.
   },
 })`,
     },
@@ -519,16 +519,18 @@ await init({
         features: tm('features.mediaLibrary.features') as string[],
         code: `const editor = await init({
   container: '#editor',
-  // Editor calls onRequestMedia when the user picks an image —
+  // Editor calls media.onRequest when the user picks an image —
   // open your own asset browser (S3, Cloudinary, your CMS, etc.)
   // and resolve with { url, alt } — or null on cancel.
-  async onRequestMedia({ accept } = {}) {
-    const picked = await openAssetBrowser({
-      accept,                 // e.g. ['images']
-      endpoint: '/api/assets',
-    })
-    if (!picked) return null
-    return { url: picked.url, alt: picked.alt }
+  media: {
+    async onRequest({ accept } = {}) {
+      const picked = await openAssetBrowser({
+        accept,                 // e.g. ['images']
+        endpoint: '/api/assets',
+      })
+      if (!picked) return null
+      return { url: picked.url, alt: picked.alt }
+    },
   },
 })`,
     },
