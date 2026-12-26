@@ -195,7 +195,7 @@ importers:
         specifier: ^4.8.1
         version: 4.8.2
       '@templatical/ai-kit':
-        specifier: ^0.67.6
+        specifier: ^0.67.7
         version: 0.67.8
       '@unhead/vue':
         specifier: 2.1.17
@@ -232,7 +232,7 @@ importers:
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))
       '@templatical/types':
-        specifier: ^0.67.6
+        specifier: ^0.67.7
         version: 0.67.8
       '@types/node':
         specifier: 26.6.12
