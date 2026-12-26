@@ -17,7 +17,7 @@
     "@lucide/vue": "^1.95.0",
     "@shikijs/langs": "^4.8.1",
     "@shikijs/themes": "^4.8.1",
-    "@templatical/ai-kit": "^0.67.6",
+    "@templatical/ai-kit": "^0.67.7",
     "@unhead/vue": "2.1.17",
     "@vueuse/core": "^15.1.0",
     "@vueuse/integrations": "^15.1.0",
@@ -31,7 +31,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
-    "@templatical/types": "^0.67.6",
+    "@templatical/types": "^0.67.7",
     "@types/node": "26.6.12",
     "@vitejs/plugin-vue": "6.1.2",
     "prettier": "^3.10.3",
