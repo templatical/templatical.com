@@ -93,15 +93,10 @@
             "allowedVersions": "<7"
         },
         {
-            "description": "vite-ssg renders heads with its own @unhead/dom, so @unhead/vue must stay on the major vite-ssg uses; tests/seo/head.test.ts pins both versions and fails until it is updated in the same PR.",
+            "description": "vite-ssg renders heads with its own @unhead/vue, so the app's @unhead/vue must stay on the same major; tests/seo/head.test.ts fails when they split. Grouped so a vite-ssg release that moves unhead lands beside the matching @unhead/vue bump.",
             "matchPackageNames": ["@unhead/vue", "vite-ssg"],
             "groupName": "unhead + vite-ssg",
             "automerge": false
-        },
-        {
-            "description": "Hold @unhead/vue below 3 while vite-ssg depends on unhead 2: vite-ssg creates and renders the head with its own @unhead/vue and @unhead/dom 2, so a v3 copy in the app ships pages with no <title> (the prerender SEO audit fails the build). Lift this cap in the PR that moves vite-ssg to a release on unhead 3.",
-            "matchPackageNames": ["@unhead/vue"],
-            "allowedVersions": "<3"
         },
         {
             "description": "Every @templatical/* package must stay on one version, and the homepage loads the latest editor from the CDN beside the bundled ai-kit.",

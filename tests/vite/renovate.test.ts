@@ -4,9 +4,9 @@ import config from '../../renovate.json';
 /*
     Renovate merges package rules in order, so a later rule can put a package
     back into a group or turn automerge off. These assertions pin the rules that
-    must survive that merge: TypeScript stays below 7, @unhead/vue stays below 3
-    while vite-ssg depends on unhead 2, the head stack and the SDK each move as
-    one non-automerge group, majors stay manual, VueUse majors arrive as one PR,
+    must survive that merge: TypeScript stays below 7, the head stack and the SDK
+    each move as one non-automerge group, neither head package is capped (the
+    pair moves on vite-ssg's unhead major, checked in tests/seo/head.test.ts), majors stay manual, VueUse majors arrive as one PR,
     and the Shiki language/theme packages stay with shiki.
 */
 
@@ -41,13 +41,10 @@ describe('renovate.json', () => {
         expect(unhead?.automerge).toBe(false);
     });
 
-    it('caps @unhead/vue below 3 without capping vite-ssg', () => {
-        const capped = rules.filter((rule) => rule.allowedVersions !== undefined);
-        const unheadCap = capped.find((rule) => rule.matchPackageNames?.includes('@unhead/vue'));
-
-        expect(unheadCap?.allowedVersions).toBe('<3');
-        expect(unheadCap?.matchPackageNames).toEqual(['@unhead/vue']);
-        for (const rule of capped) {
+    it('caps neither @unhead/vue nor vite-ssg', () => {
+        for (const rule of rules) {
+            if (rule.allowedVersions === undefined) continue;
+            expect(rule.matchPackageNames).not.toContain('@unhead/vue');
             expect(rule.matchPackageNames).not.toContain('vite-ssg');
         }
     });
