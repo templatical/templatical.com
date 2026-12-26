@@ -11,14 +11,16 @@ describe('head ownership', () => {
 /*
     vite-ssg bundles its own entry into the server build, so its createHead()
     resolves to this app's @unhead/vue, while its prerender step renders that
-    head with vite-ssg's own @unhead/dom 2. @unhead/dom 2 writes nothing for a
-    head created by @unhead/vue 3, and no error is raised: on another major,
-    every page's title and description silently drop out of the prerendered
-    HTML. Move both pins together.
+    head with vite-ssg's own copy (transformHtmlTemplate from @unhead/vue/server
+    since vite-ssg 29). When the two copies sit on different majors, every
+    page's title and description silently drop out of the prerendered HTML
+    with no error: vite-ssg 28 rendered with @unhead/dom 2, which wrote nothing
+    for an @unhead/vue 3 head. Keep this pin on the version vite-ssg depends on,
+    so pnpm resolves one copy, and move both pins together.
 */
 describe('@unhead/vue', () => {
     it('stays on the version vite-ssg renders heads with', () => {
-        expect(pkg.dependencies['@unhead/vue']).toBe('2.1.17');
-        expect(pkg.devDependencies['vite-ssg']).toBe('28.3.0');
+        expect(pkg.dependencies['@unhead/vue']).toBe('3.5.5');
+        expect(pkg.devDependencies['vite-ssg']).toBe('29.1.0');
     });
 });
