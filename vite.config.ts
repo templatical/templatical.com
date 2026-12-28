@@ -3,7 +3,11 @@ import vue from '@vitejs/plugin-vue';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
-import { changelogWindow, type ChangelogWindow } from './src/lib/changelog-window.ts';
+import {
+    changelogWindow,
+    splitChangeBodies,
+    type ChangelogWindow,
+} from './src/lib/changelog-window.ts';
 import { auditPages, buildSitemap, type RenderedPage } from './src/lib/seo.ts';
 
 const BUNDLE_STATS_URL = 'https://unpkg.com/@templatical/editor/dist/bundle-stats.json';
@@ -46,6 +50,7 @@ interface ChangelogChange {
     level: string;
     title: string;
     packages: string[];
+    body?: string;
 }
 
 interface ChangelogVersion {
@@ -74,7 +79,9 @@ async function readChangelogSource(): Promise<string | null> {
     return res.text();
 }
 
-async function fetchChangelog(): Promise<ChangelogWindow<ChangelogVersion> | null> {
+async function fetchChangelog(): Promise<
+    (ChangelogWindow<ChangelogVersion> & { bodies: Record<string, string[]> }) | null
+> {
     try {
         const source = await readChangelogSource();
         if (source === null) return null;
@@ -84,18 +91,19 @@ async function fetchChangelog(): Promise<ChangelogWindow<ChangelogVersion> | nul
             .map((version) => ({
                 version: version.version,
                 date: version.date ?? null,
-                // The markdown bodies are dropped: each version links to its docs
-                // anchor for the full prose, and inlining them would add ~36 kB
-                // gzipped to the client bundle and need a markdown renderer.
+                // The markdown bodies travel apart from the versions, see
+                // splitChangeBodies.
                 changes: (version.changes ?? []).map((change) => ({
                     hash: change.hash,
                     level: change.level,
                     title: change.title,
                     packages: change.packages ?? [],
+                    body: typeof change.body === 'string' ? change.body : '',
                 })),
             }))
             .filter((version) => typeof version.version === 'string');
-        return changelogWindow(versions, CHANGELOG_VERSIONS);
+        const window = changelogWindow(versions, CHANGELOG_VERSIONS);
+        return { ...splitChangeBodies(window.versions), earlierMajors: window.earlierMajors };
     } catch (err) {
         console.warn('[changelog] fetch failed:', (err as Error).message);
         return null;
@@ -112,6 +120,7 @@ export default defineConfig(async () => {
             __BUNDLE_SIZE__: JSON.stringify(await fetchBundleSize()),
             __CHANGELOG__: JSON.stringify(changelog?.versions ?? null),
             __CHANGELOG_EARLIER_MAJORS__: JSON.stringify(changelog?.earlierMajors ?? []),
+            __CHANGELOG_BODIES__: JSON.stringify(changelog?.bodies ?? {}),
         },
         resolve: {
             alias: {

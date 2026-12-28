@@ -178,6 +178,73 @@ export function titleSegments(title: string): TitleSegment[] {
     return expand(emphasisSegments(masked).flatMap((segment) => expandCodeMasks(segment, codes)));
 }
 
+/** One bullet of an entry body, with the bullets nested one level under it. */
+export interface BodyItem {
+    text: string;
+    children: string[];
+}
+
+/** A block of an entry body: a paragraph or a bullet list. */
+export type BodyBlock = { kind: 'p'; text: string } | { kind: 'ul'; items: BodyItem[] };
+
+const TOP_BULLET = /^[-*] (.*)$/;
+const NESTED_BULLET = /^\s{2,}[-*] (.*)$/;
+
+/**
+ * Splits an entry's markdown body into paragraphs and bullet lists.
+ *
+ * Bodies are changeset prose, which uses paragraphs, `- ` bullets, bullets nested
+ * one level by indentation, and indented lines that continue a bullet. Each text
+ * keeps its inline markdown for `titleSegments`. Anything else (a heading, a fence,
+ * a table) reads as a paragraph line, so nothing is dropped; the docs changelog
+ * linked under each version renders the full markdown.
+ */
+export function parseChangeBody(body: string): BodyBlock[] {
+    const blocks: BodyBlock[] = [];
+    let list: BodyItem[] | null = null;
+    let paragraph: string[] | null = null;
+
+    const closeParagraph = () => {
+        if (paragraph) blocks.push({ kind: 'p', text: paragraph.join(' ') });
+        paragraph = null;
+    };
+
+    for (const raw of body.split('\n')) {
+        const line = raw.trimEnd();
+        if (line.trim() === '') {
+            closeParagraph();
+            list = null;
+            continue;
+        }
+        const top = TOP_BULLET.exec(line);
+        const nested = top ? null : NESTED_BULLET.exec(line);
+        const last = list?.at(-1);
+        if (top || (nested && !last)) {
+            closeParagraph();
+            if (!list) {
+                list = [];
+                blocks.push({ kind: 'ul', items: list });
+            }
+            list.push({ text: (top ?? nested)![1], children: [] });
+        } else if (nested && last) {
+            last.children.push(nested[1]);
+        } else if (last && /^\s/.test(line)) {
+            const text = line.trim();
+            if (last.children.length > 0) {
+                last.children[last.children.length - 1] += ` ${text}`;
+            } else {
+                last.text += ` ${text}`;
+            }
+        } else {
+            list = null;
+            if (!paragraph) paragraph = [];
+            paragraph.push(line.trim());
+        }
+    }
+    closeParagraph();
+    return blocks;
+}
+
 export function useChangelog() {
     const versions = ref<ChangelogVersion[]>(__CHANGELOG__ ?? []);
     const isUnavailable = computed(() => versions.value.length === 0);

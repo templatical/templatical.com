@@ -1985,6 +1985,8 @@ export default {
         },
         emptyVersion: 'No user-facing changes — released to keep the packages in step.',
         versionNotes: 'Read the full notes for {version}',
+        showChanges: 'Show the change | Show the {count} changes',
+        showDetails: 'Show details',
         showingLatest:
             'Showing the latest {major}.x release. | Showing the {count} latest {major}.x releases.',
         archive: {

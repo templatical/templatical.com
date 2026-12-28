@@ -53,3 +53,38 @@ export function changelogWindow<T extends { version: string }>(
         earlierMajors: [...earlier].sort((a, b) => b - a),
     };
 }
+
+/** What `splitChangeBodies` returns: the versions without bodies, and the bodies apart. */
+export interface SplitBodies<V> {
+    versions: V[];
+    /**
+     * Version → one markdown body per change, in the feed's order, `''` for a change
+     * without one. A version with no body at all is left out.
+     */
+    bodies: Record<string, string[]>;
+}
+
+/**
+ * Moves each change's markdown `body` out of the versions.
+ *
+ * The versions go into `__CHANGELOG__`, which the home page reads too, while the
+ * bodies go into `__CHANGELOG_BODIES__`, which only the changelog page reads: 1.0.0
+ * alone carries about 19 kB gzipped of them, and the home page needs none. Bodies
+ * are keyed by position because a change's `hash` is not unique within a release:
+ * every changeset of a squash merge shares the merge commit's hash.
+ */
+export function splitChangeBodies<
+    C extends { body?: unknown },
+    V extends { version: string; changes: readonly C[] },
+>(versions: readonly V[]): SplitBodies<Omit<V, 'changes'> & { changes: Omit<C, 'body'>[] }> {
+    const bodies: Record<string, string[]> = {};
+    const stripped = versions.map(({ changes, ...rest }) => {
+        const texts = changes.map(({ body }) => (typeof body === 'string' ? body : ''));
+        if (texts.some((text) => text !== '')) bodies[rest.version] = texts;
+        return {
+            ...rest,
+            changes: changes.map(({ body: _body, ...change }) => change),
+        };
+    });
+    return { versions: stripped, bodies };
+}

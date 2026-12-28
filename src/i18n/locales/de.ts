@@ -1997,6 +1997,8 @@ const de: MessageSchema = {
         emptyVersion:
             'Keine für Nutzer sichtbaren Änderungen — veröffentlicht, damit alle Pakete auf derselben Version bleiben.',
         versionNotes: 'Vollständige Notizen zu {version} lesen',
+        showChanges: 'Die Änderung anzeigen | Die {count} Änderungen anzeigen',
+        showDetails: 'Details anzeigen',
         showingLatest:
             'Das neueste Release von {major}.x. | Die {count} neuesten Releases von {major}.x.',
         archive: {
