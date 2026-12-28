@@ -26,6 +26,7 @@ export type ReleaseAreaKey =
     | 'editorOptions'
     | 'theming'
     | 'errors'
+    | 'core'
     | 'collaboration'
     | 'ai'
     | 'importers'
@@ -46,7 +47,13 @@ export interface ReleaseArea {
  * guide on docs.templatical.com is the complete list, and the page links there.
  */
 export const RELEASE_AREAS: readonly ReleaseArea[] = [
-    { key: 'templates', renames: [] },
+    {
+        key: 'templates',
+        renames: [
+            ["SectionHero.verticalAlign: 'middle'", "SectionHero.verticalAlign: 'center'"],
+            ['CountdownBlock.backgroundColor', 'CountdownBlock.digitBackgroundColor'],
+        ],
+    },
     { key: 'tables', renames: [] },
     {
         key: 'editorOptions',
@@ -56,6 +63,7 @@ export const RELEASE_AREAS: readonly ReleaseArea[] = [
             ['init({ theme })', 'init({ themeOverrides })'],
             ['init({ onRequestMedia })', 'init({ media: { onRequest } })'],
             ['init({ onRemoteChange })', 'init({ collaboration: { onRemoteChange } })'],
+            ['init({ versionHistory: { get } })', 'init({ versionHistory: { getContent } })'],
             [
                 'init({ branding, smallScreenNotice, mobileOverrides })',
                 'init({ chrome: { branding, smallScreenNotice, mobileOverrides } })',
@@ -80,12 +88,24 @@ export const RELEASE_AREAS: readonly ReleaseArea[] = [
         ],
     },
     {
-        key: 'collaboration',
+        key: 'core',
         renames: [
             [
                 'addBlock(block, sectionId, column, index)',
                 'addBlock(block, { parent: { sectionId, column }, index })',
             ],
+            ['useEditor().removeBlock(blockId)', 'useEditor().deleteBlock(blockId)'],
+            ['setDarkMode(value)', 'setDarkPreview(value)'],
+        ],
+    },
+    {
+        key: 'collaboration',
+        renames: [
+            [
+                'acquireLock(templateId, blockId, locale)',
+                'locks.acquire({ templateId, blockId, locale })',
+            ],
+            ['lock_held', 'block_locked'],
             ['CollaborationMember.userId', 'CollaborationMember.id'],
         ],
     },
@@ -94,6 +114,7 @@ export const RELEASE_AREAS: readonly ReleaseArea[] = [
         renames: [
             ['X-Templatical-Session', 'Templatical-Session'],
             ['POST /templates/{template}/translate', 'POST /templates/{template}/ai/translate'],
+            ['POST /templates/{template}/ai/generate', 'POST /templates/{template}/ai/chat'],
         ],
     },
     {

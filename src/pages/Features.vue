@@ -646,8 +646,8 @@ await editor.load('tpl_123')`,
       fetch(\`/api/templates/\${templateId}/versions\`).then((r) => r.json()),
 
     // A listed version can omit content as a cache hint — the editor
-    // calls get() the first time it's opened, then caches the result.
-    get: (templateId, versionId) =>
+    // calls getContent() the first time it's opened, then caches the result.
+    getContent: (templateId, versionId) =>
       fetch(\`/api/templates/\${templateId}/versions/\${versionId}\`)
         .then((r) => r.json())
         .then((v) => v.content),
@@ -671,7 +671,7 @@ await editor.load('tpl_123')`,
                 code: `const versionHistory = {
   list: (templateId) =>
     fetch(\`/api/templates/\${templateId}/versions\`).then((r) => r.json()),
-  get: (templateId, versionId) =>
+  getContent: (templateId, versionId) =>
     fetch(\`/api/templates/\${templateId}/versions/\${versionId}\`)
       .then((r) => r.json())
       .then((v) => v.content),
@@ -683,7 +683,7 @@ await editor.load('tpl_123')`,
   // No atomic restore endpoint either. Compose it from methods you
   // already have: fetch the old content, then save it as current.
   restore: async (templateId, versionId) => {
-    const content = await versionHistory.get(templateId, versionId)
+    const content = await versionHistory.getContent(templateId, versionId)
     return templates.save(templateId, { content })
   },
 }
@@ -814,24 +814,29 @@ const editor = await init({
         headers: { 'X-Session-Id': sessionId },
       }),
 
-    // Optional together: without them the editor takes no locks.
-    acquireLock: (templateId, blockId) =>
-      api(\`/api/templates/\${templateId}/locks\`, {
-        method: 'POST',
-        headers: { 'X-Session-Id': sessionId },
-        body: JSON.stringify({ blockId }),
-      }),
-    renewLock: (templateId, blockId) =>
-      api(\`/api/templates/\${templateId}/locks/\${blockId}\`, {
-        method: 'PUT',
-        headers: { 'X-Session-Id': sessionId },
-      }),
-    releaseLock: async (templateId, blockId) => {
-      await fetch(\`/api/templates/\${templateId}/locks/\${blockId}\`, {
-        method: 'DELETE',
-        headers: { 'X-Session-Id': sessionId },
-        keepalive: true,
-      })
+    // Required: block locks, or false for none. locale is the language a
+    // lock covers; absent or null is the default language and structure.
+    locks: {
+      acquire: ({ templateId, blockId, locale }) =>
+        api(\`/api/templates/\${templateId}/locks\`, {
+          method: 'POST',
+          headers: { 'X-Session-Id': sessionId },
+          body: JSON.stringify({ blockId, locale }),
+        }),
+      renew: ({ templateId, blockId, locale }) =>
+        api(\`/api/templates/\${templateId}/locks/\${blockId}\`, {
+          method: 'PUT',
+          headers: { 'X-Session-Id': sessionId },
+          body: JSON.stringify({ locale }),
+        }),
+      release: async ({ templateId, blockId, locale }) => {
+        await fetch(\`/api/templates/\${templateId}/locks/\${blockId}\`, {
+          method: 'DELETE',
+          headers: { 'X-Session-Id': sessionId },
+          body: JSON.stringify({ locale }),
+          keepalive: true,
+        })
+      },
     },
   },
 })
@@ -859,7 +864,8 @@ await editor.load('tpl_123')`,
     operationsAfter: (templateId, revision) =>
       api(\`/api/templates/\${templateId}/operations?after=\${revision}\`),
 
-    // No acquireLock, renewLock or releaseLock: the editor takes no locks.
+    // No block locks: the editor takes none. The key is required.
+    locks: false,
   },
 })`,
             },
@@ -955,8 +961,8 @@ const editor = await init({
   localization: { locales: ['en', 'de'], doNotTranslate: ['Acme'] },
 
   // Optional: the AI kit's provider for its documented route,
-  // POST /api/templates/{template}/translate on your backend.
-  translation: createHttpTranslationProvider({ url: '/api' }),
+  // POST /api/templates/{template}/ai/translate on your backend.
+  translation: createHttpTranslationProvider({ baseUrl: '/api' }),
 })`,
             },
             {
@@ -970,7 +976,7 @@ const editor = await init({
 // Any AiModelAdapter, such as the one on the AI section's tab.
 import { model } from './model'
 
-// Mount at POST /templates/{template}/translate, after your own
+// Mount at POST /templates/{template}/ai/translate, after your own
 // authentication and authorization.
 export async function handleTranslation(request) {
   try {

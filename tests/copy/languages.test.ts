@@ -114,7 +114,9 @@ describe('the /features sections', () => {
         expect(firstTab).toContain('async translate(request, signal)');
         expect(firstTab).not.toContain('@templatical/ai-kit');
 
-        expect(section).toContain("translation: createHttpTranslationProvider({ url: '/api' })");
+        expect(section).toContain(
+            "translation: createHttpTranslationProvider({ baseUrl: '/api' })",
+        );
         expect(section).toContain("} from '@templatical/ai-kit/server'");
         expect(section).toContain('await translateFields({');
     });

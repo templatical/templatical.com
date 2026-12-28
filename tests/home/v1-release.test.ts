@@ -95,7 +95,7 @@ describe('1.0 announcement copy', () => {
             expect(links.agentSkill).toBe('Templatical Agent Skill');
             expect(upgrade.skillLead).toMatch(/Templatical Agent Skill/);
             expect(upgrade.skillPrompt).toMatch(/templatical validate/);
-            expect(upgrade.steps).toHaveLength(5);
+            expect(upgrade.steps).toHaveLength(6);
         }
         expect(en.releaseV1.upgrade.skillPrompt).toContain('“upgrade Templatical to 1.0”');
     });

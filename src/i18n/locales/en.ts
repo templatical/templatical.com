@@ -264,7 +264,7 @@ export default {
             kit: [
                 {
                     name: 'createHttpTranslationProvider',
-                    body: 'The browser half of a documented HTTP route, POST /templates/{template}/translate.',
+                    body: 'The browser half of a documented HTTP route, POST /templates/{template}/ai/translate.',
                 },
                 {
                     name: 'translateFields',
@@ -419,7 +419,7 @@ export default {
                 'Several people edit one template at once. The editor sends every edit to your backend as a batch of operations, your backend puts the batches in one order, and every open editor applies them in that order. Selecting a block locks it, and the header shows who else has the template open.',
             outcome: 'Live co-editing on your own realtime transport and template store.',
             features: [
-                'join, submit and operationsAfter are the contract; acquireLock, renewLock and releaseLock add block locks',
+                'join, submit, operationsAfter and locks are the contract; locks holds acquire, renew and release, or is false for no block locks',
                 'Your backend applies each batch with applyOperations from @templatical/types, the engine the editor runs',
                 'A resent batch with a known batchId answers its revision and applies nothing, so retries are safe',
                 'Undo and redo send inverse operations; a step that another person’s edit has overtaken is skipped with a notice',
@@ -2032,7 +2032,7 @@ export default {
                 'A minor release (1.1.0) adds exports, options, events, commands, theme tokens and block types, and quality rules at warning or info severity.',
                 'A patch release (1.0.1) fixes bugs and documentation.',
                 'Every Templatical package is released at the same version number, even when only one of them changed.',
-                'The public API covers the package entries and their types, the init() options and the editor instance, the stored template JSON, the operations wire, the CLI and its JSON output, the theme tokens, the quality rule ids, the AI wire and the error codes. The internal entries, CSS classes, the editor’s DOM and the exact markup the renderer emits are not part of it.',
+                'The public API covers the package entries and their types, the init() options and the editor instance, the stored template JSON, the operations wire, the CLI and its JSON output, the --tpl-user-* theme tokens, the quality rule ids, the AI wire and the error codes. The internal entries, CSS classes, the editor’s DOM and the exact markup the renderer emits are not part of it.',
                 'A release that changes what a stored field means ships a migration step, and every entry point that loads stored content migrates it on load.',
             ],
             licence: 'Templatical is open source: every package is MIT-licensed.',
@@ -2048,7 +2048,7 @@ export default {
         areas: {
             templates: {
                 title: 'Stored templates and schema versions',
-                body: 'Templates carry a required schemaVersion. The editor, the renderer, the linters and the CLI migrate content stored before 1.0 when they load it, so older templates keep loading and rendering. migrateTemplate() migrates content in your own code, templatical migrate --write rewrites a stored file, and content written by a newer SDK is refused instead of guessed at.',
+                body: 'Templates carry a required schemaVersion. The editor, the renderer, the linters and the CLI migrate content stored before 1.0 when they load it, so older templates keep loading and rendering, and content written by a newer SDK is refused instead of guessed at. The migration also rewrites two renamed block fields: a section hero’s verticalAlign middle becomes center, and a countdown’s backgroundColor becomes digitBackgroundColor. Code that reads stored JSON without the SDK sees both shapes until each template is saved again, or passes it through migrateTemplate() first.',
             },
             tables: {
                 title: 'Rich-text table cells and column spans',
@@ -2056,7 +2056,7 @@ export default {
             },
             editorOptions: {
                 title: 'Editor options',
-                body: 'Options for the editor’s own interface are named for it: uiLocale and setUiTheme set the interface language and theme, while getLocale and setLocale stay the template’s content language. Theme overrides move to themeOverrides. The credit, the small-screen notice and the mobile overrides move under chrome, the media picker callback under media, and the remote-change callback under collaboration.',
+                body: 'Options for the editor’s own interface are named for it: uiLocale and setUiTheme set the interface language and theme, while getLocale and setLocale stay the template’s content language. Theme overrides move to themeOverrides. The credit, the small-screen notice and the mobile overrides move under chrome, the media picker callback under media, and the remote-change callback under collaboration. The version history provider’s get becomes getContent, lint false replaces the disabled flag, and the header’s darkModeToggle becomes darkPreviewToggle.',
             },
             theming: {
                 title: 'Theme tokens',
@@ -2066,13 +2066,17 @@ export default {
                 title: 'Errors',
                 body: 'SdkError and ThrottledError take an options object, and the isNotFound, isUnauthorized and isServerError getters give way to statusCode checks. Refusals that the editor, the renderer, the importers and the providers threw as a plain Error are now an SdkError with a code such as container_not_found, not_ready, render_unavailable or invalid_source.',
             },
+            core: {
+                title: 'Core API',
+                body: 'Core’s placement methods take one object: addBlock, moveBlock, createAndAddBlock and duplicateBlock take a parent and an index, and findBlockLocation returns them. Deleting is named delete throughout: removeBlock becomes deleteBlock, and remove on comments and saved blocks becomes delete. The canvas dark preview is named darkPreview, apart from uiTheme.',
+            },
             collaboration: {
                 title: 'Collaboration and the operations wire',
-                body: 'Every operation batch carries schemaVersion and origin (edit, undo, redo, ai or migration), and backends stamp and echo both. A collaboration provider’s join receives an AbortSignal. addBlock, moveBlock, findBlockLocation and the lock methods take object arguments, and a collaboration member is keyed by id.',
+                body: 'Every operation batch carries schemaVersion and origin (edit, undo, redo, ai or migration), and backends stamp and echo both. Block locks move under one required locks key, whose acquire, renew and release each take a target object; locks false states a backend without block locks. The refusal codes lock_held and locked_by_others become block_locked and template_locked. A provider’s join receives an AbortSignal, and a collaboration member is keyed by id.',
             },
             ai: {
                 title: 'AI wire',
-                body: 'The session header is Templatical-Session, and the translate route moves under /ai/. There is no fallback for the old header or route, so deploy the editor and your AI backend together.',
+                body: 'The session header is Templatical-Session. The translate route moves under /ai/, the generate route becomes chat and rewrite-text becomes rewrite, and every done event names its kind: turn, rewrite or alt. There is no fallback for the old header, routes or events, so deploy the editor and your AI backend together.',
             },
             importers: {
                 title: 'Importers',
@@ -2094,16 +2098,17 @@ export default {
             skillUpdate:
                 'If it is already installed, update it instead: a copy from before 1.0 does not know the 1.0 changes.',
             skillPrompt:
-                'Then ask your coding agent to “upgrade Templatical to 1.0”. The skill reads the migration guide and the changelog, finds each changed name in your code, and proposes the edits with their replacements. It waits for your approval before it changes anything, then checks the result with your app’s typecheck and build and with templatical validate.',
+                'Then ask your coding agent to “upgrade Templatical to 1.0”. The skill reads the migration guide and the changelog, finds each changed name in your code, and proposes the edits with their replacements. It waits for your approval before it changes anything, then checks the result with your app’s typecheck and build, templatical validate on one of your stored templates, and your dev server.',
             rolloutLead:
                 'The skill changes code. The rollout order stays your job, and the skill’s proposal names it. For a team that runs its own backend and several editors, the order matters:',
             manual: 'To upgrade by hand, follow the migration guide: it lists every breaking change with its replacement.',
             steps: [
-                'Read the migration guide, then install every Templatical package at the same 1.x version.',
-                'Back up stored templates before a 1.0 backend writes to them: the first save migrates a template to the current schema, which a pre-1.0 stack misreads.',
-                'Upgrade the editors of anyone working on tables before the backend: a pre-1.0 editor’s partial patch to a table is refused.',
-                'Deploy the editor and your AI backend together, since the AI wire has no fallback for the old header or route.',
-                'Run templatical validate over stored templates in CI: it reports a file stored at an older schemaVersion, and templatical migrate --write rewrites it.',
+                'Install every Templatical package at the same 1.x version.',
+                'Back up stored templates and saved blocks before any 1.0 code writes one: the first save by a 1.0 editor or backend migrates a template to schemaVersion 1, and its table cells become inline HTML that a 0.x editor, renderer or CLI shows as escaped markup.',
+                'With collaboration, deploy the editors and the backend’s operations engine and storage together, at a time when no one edits in a 0.x editor. Either order on its own loses edits.',
+                'During the rollout, the backend reads a batch without schemaVersion as version 0 and one without origin as edit. Once every editor runs 1.0, it refuses batches that miss either.',
+                'Deploy the AI routes and the editor together: the AI wire has no fallback for the old header, routes or done events.',
+                'Migrate stored templates only if something reads them without the SDK, such as a backend that validates stored JSON. Otherwise leave them as stored: the SDK migrates them in memory, and a rollback stays possible.',
             ],
         },
     },

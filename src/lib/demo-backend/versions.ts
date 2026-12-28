@@ -1,4 +1,5 @@
 import type {
+    TemplateContent,
     TemplateVersion,
     TemplatesProvider,
     VersionHistoryProvider,
@@ -6,20 +7,27 @@ import type {
 import type { StoredVersion, VersionStore } from './version-store';
 import { HYDRATED_VERSIONS } from './version-store';
 
-export function createVersionHistoryProvider(
-    versions: VersionStore,
-    templates: TemplatesProvider,
-): VersionHistoryProvider {
+/**
+ * 1.0 renames the provider's `get` to `getContent`. The installed `@templatical/types`
+ * is 0.x until the 1.0 bump and still requires `get`, so the provider carries both and
+ * is checked with `satisfies` on a variable (no excess-property check), which compiles
+ * against either version. The live site only ever runs this with the 1.0 editor, which
+ * calls `getContent`; drop `get` once `@templatical/types` is ^1.
+ */
+export function createVersionHistoryProvider(versions: VersionStore, templates: TemplatesProvider) {
     function requireVersion(versionId: string): StoredVersion {
         const version = versions.read().find((v) => v.id === versionId);
         if (!version) throw new Error(`No version stored under "${versionId}"`);
         return version;
     }
 
-    return {
+    const getContent = async (_templateId: string, versionId: string): Promise<TemplateContent> =>
+        requireVersion(versionId).content;
+
+    const provider = {
         // Everything is in one store, so one page is the whole history and
         // there is no nextCursor to hand back.
-        list: async () => ({
+        list: async (_templateId: string) => ({
             versions: versions.read().map((version, index) => {
                 const entry: TemplateVersion = {
                     id: version.id,
@@ -36,9 +44,10 @@ export function createVersionHistoryProvider(
             }),
         }),
 
-        get: async (_templateId, versionId) => requireVersion(versionId).content,
+        getContent,
+        get: getContent,
 
-        create: async (_templateId, content) => {
+        create: async (_templateId: string, content: TemplateContent): Promise<TemplateVersion> => {
             const version = versions.append(content, false);
             return {
                 id: version.id,
@@ -50,7 +59,7 @@ export function createVersionHistoryProvider(
 
         // The composition the contract documents for a backend with no atomic
         // restore endpoint: read the old content, then save it.
-        restore: async (templateId, versionId) => {
+        restore: async (templateId: string, versionId: string) => {
             const content = requireVersion(versionId).content;
             if (typeof templates.save !== 'function') {
                 throw new Error('Templates provider is read-only — cannot restore.');
@@ -58,4 +67,6 @@ export function createVersionHistoryProvider(
             return templates.save(templateId, { content });
         },
     };
+    provider satisfies VersionHistoryProvider;
+    return provider;
 }

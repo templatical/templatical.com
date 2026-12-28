@@ -266,7 +266,7 @@ const de: MessageSchema = {
             kit: [
                 {
                     name: 'createHttpTranslationProvider',
-                    body: 'Die Browser-Hälfte einer dokumentierten HTTP-Route, POST /templates/{template}/translate.',
+                    body: 'Die Browser-Hälfte einer dokumentierten HTTP-Route, POST /templates/{template}/ai/translate.',
                 },
                 {
                     name: 'translateFields',
@@ -426,7 +426,7 @@ const de: MessageSchema = {
             outcome:
                 'Gemeinsames Bearbeiten live, auf Ihrem eigenen Echtzeit-Transport und Vorlagenspeicher.',
             features: [
-                'join, submit und operationsAfter bilden den Vertrag; acquireLock, renewLock und releaseLock ergänzen Block-Sperren',
+                'join, submit, operationsAfter und locks bilden den Vertrag; locks enthält acquire, renew und release oder ist false, wenn es keine Block-Sperren gibt',
                 'Ihr Backend wendet jeden Batch mit applyOperations aus @templatical/types an, derselben Engine, die der Editor nutzt',
                 'Ein erneut gesendeter Batch mit bekannter batchId antwortet mit seiner Revision und wendet nichts an, sodass Wiederholungen sicher sind',
                 'Rückgängig und Wiederholen senden inverse Operationen; ein Schritt, den die Änderung einer anderen Person überholt hat, wird mit einem Hinweis übersprungen',
@@ -2044,7 +2044,7 @@ const de: MessageSchema = {
                 'Ein Minor-Release (1.1.0) ergänzt Exporte, Optionen, Events, Befehle, Theme-Tokens und Blocktypen sowie Qualitätsregeln mit dem Schweregrad warning oder info.',
                 'Ein Patch-Release (1.0.1) behebt Fehler und korrigiert die Dokumentation.',
                 'Alle Templatical-Pakete erscheinen mit derselben Versionsnummer, auch wenn sich nur eines davon geändert hat.',
-                'Die öffentliche API umfasst die Paket-Einstiegspunkte und ihre Typen, die init()-Optionen und die Editor-Instanz, das gespeicherte Template-JSON, das Operations-Protokoll, die CLI und ihre JSON-Ausgabe, die Theme-Tokens, die IDs der Qualitätsregeln, das KI-Protokoll und die Fehlercodes. Nicht dazu gehören die internen Einstiegspunkte, CSS-Klassen, das DOM des Editors und das genaue Markup, das der Renderer ausgibt.',
+                'Die öffentliche API umfasst die Paket-Einstiegspunkte und ihre Typen, die init()-Optionen und die Editor-Instanz, das gespeicherte Template-JSON, das Operations-Protokoll, die CLI und ihre JSON-Ausgabe, die Theme-Tokens --tpl-user-*, die IDs der Qualitätsregeln, das KI-Protokoll und die Fehlercodes. Nicht dazu gehören die internen Einstiegspunkte, CSS-Klassen, das DOM des Editors und das genaue Markup, das der Renderer ausgibt.',
                 'Ein Release, das die Bedeutung eines gespeicherten Feldes ändert, bringt einen Migrationsschritt mit, und jeder Einstiegspunkt, der gespeicherte Inhalte lädt, migriert sie beim Laden.',
             ],
             licence: 'Templatical ist Open Source: Jedes Paket steht unter der MIT-Lizenz.',
@@ -2060,7 +2060,7 @@ const de: MessageSchema = {
         areas: {
             templates: {
                 title: 'Gespeicherte Templates und Schemaversionen',
-                body: 'Templates tragen ein verpflichtendes schemaVersion. Editor, Renderer, Linter und CLI migrieren vor 1.0 gespeicherte Inhalte beim Laden, sodass ältere Templates weiterhin laden und rendern. migrateTemplate() migriert Inhalte in Ihrem eigenen Code, templatical migrate --write schreibt eine gespeicherte Datei neu, und Inhalte, die ein neueres SDK geschrieben hat, werden abgelehnt statt erraten.',
+                body: 'Templates tragen ein verpflichtendes schemaVersion. Editor, Renderer, Linter und CLI migrieren vor 1.0 gespeicherte Inhalte beim Laden, sodass ältere Templates weiterhin laden und rendern, und Inhalte, die ein neueres SDK geschrieben hat, werden abgelehnt statt erraten. Die Migration schreibt außerdem zwei umbenannte Blockfelder um: Aus verticalAlign middle eines Section-Heros wird center, und aus backgroundColor eines Countdowns wird digitBackgroundColor. Code, der gespeichertes JSON ohne das SDK liest, sieht beide Formen, bis jedes Template erneut gespeichert ist, oder führt es zuerst durch migrateTemplate().',
             },
             tables: {
                 title: 'Rich-Text-Tabellenzellen und Spaltenspannen',
@@ -2068,7 +2068,7 @@ const de: MessageSchema = {
             },
             editorOptions: {
                 title: 'Editor-Optionen',
-                body: 'Optionen für die Oberfläche des Editors sind nach ihr benannt: uiLocale und setUiTheme setzen Sprache und Theme der Oberfläche, während getLocale und setLocale die Inhaltssprache des Templates bleiben. Theme-Anpassungen heißen themeOverrides. Der Credit, der Hinweis für kleine Bildschirme und die mobilen Overrides liegen unter chrome, der Callback für die Medienauswahl unter media und der Callback für entfernte Änderungen unter collaboration.',
+                body: 'Optionen für die Oberfläche des Editors sind nach ihr benannt: uiLocale und setUiTheme setzen Sprache und Theme der Oberfläche, während getLocale und setLocale die Inhaltssprache des Templates bleiben. Theme-Anpassungen heißen themeOverrides. Der Credit, der Hinweis für kleine Bildschirme und die mobilen Overrides liegen unter chrome, der Callback für die Medienauswahl unter media und der Callback für entfernte Änderungen unter collaboration. Aus get des Versionsverlauf-Providers wird getContent, lint false ersetzt das disabled-Flag, und aus darkModeToggle im Header wird darkPreviewToggle.',
             },
             theming: {
                 title: 'Theme-Tokens',
@@ -2078,13 +2078,17 @@ const de: MessageSchema = {
                 title: 'Fehler',
                 body: 'SdkError und ThrottledError nehmen ein Options-Objekt, und statt der Getter isNotFound, isUnauthorized und isServerError prüfen Sie statusCode. Ablehnungen, die Editor, Renderer, Importer und Provider als einfachen Error geworfen haben, sind jetzt ein SdkError mit einem Code wie container_not_found, not_ready, render_unavailable oder invalid_source.',
             },
+            core: {
+                title: 'Core-API',
+                body: 'Die Platzierungsmethoden von Core nehmen ein Objekt: addBlock, moveBlock, createAndAddBlock und duplicateBlock nehmen ein parent und einen index, und findBlockLocation gibt beide zurück. Löschen heißt durchgehend delete: Aus removeBlock wird deleteBlock, und aus remove bei Kommentaren und gespeicherten Blöcken wird delete. Die dunkle Vorschau der Arbeitsfläche heißt darkPreview, getrennt von uiTheme.',
+            },
             collaboration: {
                 title: 'Zusammenarbeit und das Operations-Protokoll',
-                body: 'Jeder Operations-Batch trägt schemaVersion und origin (edit, undo, redo, ai oder migration), und Backends setzen und spiegeln beide. Das join eines Collaboration-Providers erhält ein AbortSignal. addBlock, moveBlock, findBlockLocation und die Sperrmethoden nehmen Objekt-Argumente, und ein Mitglied der Zusammenarbeit wird über id geführt.',
+                body: 'Jeder Operations-Batch trägt schemaVersion und origin (edit, undo, redo, ai oder migration), und Backends setzen und spiegeln beide. Block-Sperren liegen unter einem verpflichtenden Schlüssel locks, dessen acquire, renew und release jeweils ein Zielobjekt nehmen; locks false steht für ein Backend ohne Block-Sperren. Die Ablehnungscodes lock_held und locked_by_others heißen jetzt block_locked und template_locked. Das join eines Providers erhält ein AbortSignal, und ein Mitglied der Zusammenarbeit wird über id geführt.',
             },
             ai: {
                 title: 'KI-Protokoll',
-                body: 'Der Session-Header heißt Templatical-Session, und die Übersetzungsroute liegt unter /ai/. Für den alten Header und die alte Route gibt es keinen Fallback, deshalb deployen Sie Editor und KI-Backend gemeinsam.',
+                body: 'Der Session-Header heißt Templatical-Session. Die Übersetzungsroute liegt unter /ai/, aus der Route generate wird chat und aus rewrite-text wird rewrite, und jedes done-Event nennt seine Art: turn, rewrite oder alt. Für den alten Header, die alten Routen und Events gibt es keinen Fallback, deshalb deployen Sie Editor und KI-Backend gemeinsam.',
             },
             importers: {
                 title: 'Importer',
@@ -2106,16 +2110,17 @@ const de: MessageSchema = {
             skillUpdate:
                 'Ist er bereits installiert, aktualisieren Sie ihn stattdessen: Eine Kopie von vor 1.0 kennt die Änderungen in 1.0 nicht.',
             skillPrompt:
-                'Bitten Sie dann Ihren Coding-Agenten, „Templatical auf 1.0 zu aktualisieren“. Der Skill liest die Migrationsanleitung und das Changelog, findet jeden geänderten Namen in Ihrem Code und schlägt die Änderungen mit ihrem Ersatz vor. Er wartet auf Ihre Freigabe, bevor er etwas ändert, und prüft das Ergebnis danach mit dem Typecheck und Build Ihrer App und mit templatical validate.',
+                'Bitten Sie dann Ihren Coding-Agenten, „Templatical auf 1.0 zu aktualisieren“. Der Skill liest die Migrationsanleitung und das Changelog, findet jeden geänderten Namen in Ihrem Code und schlägt die Änderungen mit ihrem Ersatz vor. Er wartet auf Ihre Freigabe, bevor er etwas ändert, und prüft das Ergebnis danach mit dem Typecheck und Build Ihrer App, mit templatical validate an einem Ihrer gespeicherten Templates und mit Ihrem Dev-Server.',
             rolloutLead:
                 'Der Skill ändert Code. Die Reihenfolge des Rollouts bleibt Ihre Aufgabe, und der Vorschlag des Skills nennt sie. Für ein Team mit eigenem Backend und mehreren Editoren zählt die Reihenfolge:',
             manual: 'Für ein Upgrade von Hand folgen Sie der Migrationsanleitung: Sie listet jede inkompatible Änderung mit ihrem Ersatz.',
             steps: [
-                'Lesen Sie die Migrationsanleitung und installieren Sie dann alle Templatical-Pakete in derselben 1.x-Version.',
-                'Sichern Sie gespeicherte Templates, bevor ein 1.0-Backend in sie schreibt: Das erste Speichern migriert ein Template auf das aktuelle Schema, das ein Stack vor 1.0 falsch liest.',
-                'Aktualisieren Sie die Editoren aller, die an Tabellen arbeiten, vor dem Backend: Der Teil-Patch eines Editors vor 1.0 an einer Tabelle wird abgelehnt.',
-                'Deployen Sie Editor und KI-Backend gemeinsam, da das KI-Protokoll keinen Fallback für den alten Header oder die alte Route hat.',
-                'Führen Sie templatical validate in der CI über gespeicherte Templates aus: Es meldet eine Datei, die mit einer älteren schemaVersion gespeichert ist, und templatical migrate --write schreibt sie neu.',
+                'Installieren Sie alle Templatical-Pakete in derselben 1.x-Version.',
+                'Sichern Sie gespeicherte Templates und gespeicherte Blöcke, bevor 1.0-Code eines davon schreibt: Das erste Speichern durch einen 1.0-Editor oder ein 1.0-Backend migriert ein Template auf schemaVersion 1, und seine Tabellenzellen werden zu Inline-HTML, das ein Editor, Renderer oder eine CLI vor 1.0 als maskiertes Markup anzeigt.',
+                'Mit Zusammenarbeit deployen Sie die Editoren und die Operations-Engine samt Speicher des Backends gemeinsam, zu einer Zeit, in der niemand in einem Editor vor 1.0 bearbeitet. Jede Reihenfolge für sich allein verliert Änderungen.',
+                'Während des Rollouts liest das Backend einen Batch ohne schemaVersion als Version 0 und einen ohne origin als edit. Sobald jeder Editor 1.0 nutzt, lehnt es Batches ab, denen eines davon fehlt.',
+                'Deployen Sie die KI-Routen und den Editor gemeinsam: Das KI-Protokoll hat keinen Fallback für den alten Header, die alten Routen oder done-Events.',
+                'Migrieren Sie gespeicherte Templates nur, wenn etwas sie ohne das SDK liest, etwa ein Backend, das gespeichertes JSON validiert. Andernfalls lassen Sie sie, wie sie gespeichert sind: Das SDK migriert sie im Speicher, und ein Rollback bleibt möglich.',
             ],
         },
     },
