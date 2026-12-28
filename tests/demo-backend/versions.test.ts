@@ -31,17 +31,17 @@ describe('createVersionHistoryProvider', () => {
         expect(listed.slice(HYDRATED_VERSIONS).every((v) => v.content === undefined)).toBe(true);
     });
 
-    it('get() returns a version content by id', async () => {
+    it('getContent() returns a version content by id', async () => {
         const { versions, history } = setup();
         const stored = versions.append(content('target'), true);
 
-        expect(await history.get(TEMPLATE_ID, stored.id)).toEqual(content('target'));
+        expect(await history.getContent(TEMPLATE_ID, stored.id)).toEqual(content('target'));
     });
 
-    it('get() rejects for an unknown version id', async () => {
+    it('getContent() rejects for an unknown version id', async () => {
         const { history } = setup();
 
-        await expect(history.get(TEMPLATE_ID, 'nope')).rejects.toThrow(/nope/);
+        await expect(history.getContent(TEMPLATE_ID, 'nope')).rejects.toThrow(/nope/);
     });
 
     it('create() records a manual version', async () => {

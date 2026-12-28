@@ -2,8 +2,11 @@ import type { ChangelogVersion } from '@/composables/useChangelog';
 
 export const COUNTDOWN_LAUNCH = { version: '0.63.0', days: 30 } as const;
 
+/** The home hero's link to the 1.0 announcement (`STABLE_RELEASE` in v1-release.ts). */
+export const STABLE_LAUNCH = { version: '1.0.0', days: 30 } as const;
+
 type DatedVersion = Pick<ChangelogVersion, 'version' | 'date'>;
-type Launch = { version: string; days: number };
+export type Launch = { version: string; days: number };
 const DAY_MS = 86_400_000;
 
 /** The end of the UTC date window, or null when the release is not in the changelog. */

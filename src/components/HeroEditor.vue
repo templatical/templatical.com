@@ -133,7 +133,7 @@ onKeyStroke('Escape', () => {
 
 type EditorInstance = {
     unmount(): void;
-    setTheme?(theme: 'light' | 'dark' | 'auto'): void;
+    setUiTheme(uiTheme: 'light' | 'dark' | 'auto'): void;
     toMjml(): Promise<string>;
     load(id: string): Promise<unknown>;
     create(input?: { name?: string; content?: unknown }): Promise<unknown>;
@@ -191,8 +191,8 @@ async function mountEditor() {
             mod.init({
                 container: container.value,
                 uiTheme: isDark.value ? 'dark' : 'light',
-                locale: locale.value,
-                branding: false,
+                uiLocale: locale.value,
+                chrome: { branding: false },
                 content: HERO_CONTENT,
                 countdown: { imageUrl: () => HERO_COUNTDOWN_GIF },
                 mergeTags: {
@@ -291,7 +291,7 @@ function renderMjml(): Promise<string> {
 }
 
 watch(isDark, (dark) => {
-    editorInstance?.setTheme?.(dark ? 'dark' : 'light');
+    editorInstance?.setUiTheme(dark ? 'dark' : 'light');
 });
 
 const { stop } = useIntersectionObserver(

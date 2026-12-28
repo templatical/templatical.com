@@ -5,7 +5,14 @@
  * The node is the scroll-timeline subject — see the `view()` block at the foot of
  * this file, which has to agree with `--spine-eye` in `Changelog.vue`.
  */
-import { docsAnchor, titleSegments, type ChangelogLevel } from '@/composables/useChangelog';
+import ChangeText from '@/components/ChangeText.vue';
+import {
+    docsAnchor,
+    parseChangeBody,
+    type BodyBlock,
+    type ChangelogLevel,
+} from '@/composables/useChangelog';
+import { changeBody } from '@/lib/changelog-bodies';
 import { GAP_LABEL_MIN_DAYS } from '@/lib/releaseTimeline';
 import { ChevronRight, Sparkles, TriangleAlert, Wrench } from '@lucide/vue';
 import { computed } from 'vue';
@@ -68,6 +75,26 @@ const gapLabel = computed<string | null>(() =>
 );
 
 /**
+ * Each change's body as blocks, `[]` for a change without one. Indexed like
+ * `version.changes`: a change's `hash` is shared by every changeset of a squash
+ * merge, so it cannot identify one.
+ */
+const bodies = computed<BodyBlock[][]>(() =>
+    props.version.changes.map((_change, index) =>
+        parseChangeBody(changeBody(props.version.version, index)),
+    ),
+);
+
+/** The disclosure label: the bullet count when the body is a list, else a plain label. */
+function detailsLabel(blocks: BodyBlock[]): string {
+    const count = blocks.reduce(
+        (total, block) => total + (block.kind === 'ul' ? block.items.length : 0),
+        0,
+    );
+    return count > 0 ? t('changelog.showChanges', count) : t('changelog.showDetails');
+}
+
+/**
  * Splits `@scope/name` so the scope can recede typographically. Every specifier
  * here repeats `@templatical/`, and dimming it is what lets the part that differs
  * carry the row. The string itself is never shortened — it stays the thing you
@@ -116,7 +143,11 @@ function packageParts(name: string): { scope: string; leaf: string } {
                  page identifies a change by the version and date that carry it. The
                  full notes link already reaches the prose, and the docs changelog
                  reaches the commit. -->
-            <li v-for="change in version.changes" :key="change.hash" class="flex flex-col gap-2">
+            <li
+                v-for="(change, index) in version.changes"
+                :key="`${change.hash}-${index}`"
+                class="flex flex-col gap-2"
+            >
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5">
                     <span
                         class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs/5 font-medium"
@@ -140,37 +171,38 @@ function packageParts(name: string): { scope: string; leaf: string } {
                     >
                 </div>
                 <p class="text-base/7 text-pretty text-neutral-700 dark:text-neutral-300">
-                    <template v-for="(segment, index) in titleSegments(change.title)" :key="index">
-                        <!-- `wrap-anywhere`, not `break-words`: changeset titles
-                             quote package names and identifiers with no break
-                             opportunity, and only `overflow-wrap: anywhere` also
-                             shrinks min-content, which is what stops the pill
-                             pushing the page wider at mobile widths. Prose keeps
-                             normal wrapping — this is scoped to code spans. -->
-                        <a
-                            v-if="segment.href"
-                            :href="segment.href"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="font-medium text-primary-text underline-offset-2 hover:underline"
-                            :class="{ 'font-semibold': segment.strong, italic: segment.em }"
-                            >{{ segment.text }}</a
-                        >
-                        <code
-                            v-else-if="segment.code"
-                            class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-sm wrap-anywhere text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
-                            :class="{ 'font-semibold': segment.strong, italic: segment.em }"
-                            >{{ segment.text }}</code
-                        >
-                        <strong
-                            v-else-if="segment.strong"
-                            class="font-semibold text-neutral-950 dark:text-white"
-                            >{{ segment.text }}</strong
-                        >
-                        <em v-else-if="segment.em" class="italic">{{ segment.text }}</em>
-                        <template v-else>{{ segment.text }}</template>
-                    </template>
+                    <ChangeText :text="change.title" />
                 </p>
+                <details v-if="bodies[index].length > 0" class="change-details">
+                    <summary
+                        class="cursor-pointer text-sm/7 font-medium text-primary-text underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                    >
+                        {{ detailsLabel(bodies[index]) }}
+                    </summary>
+                    <div
+                        class="mt-2 flex flex-col gap-3 text-sm/6 text-pretty text-neutral-700 dark:text-neutral-300"
+                    >
+                        <template v-for="(block, blockIndex) in bodies[index]" :key="blockIndex">
+                            <p v-if="block.kind === 'p'"><ChangeText :text="block.text" /></p>
+                            <ul v-else class="flex list-disc flex-col gap-2 pl-5">
+                                <li v-for="(item, itemIndex) in block.items" :key="itemIndex">
+                                    <ChangeText :text="item.text" />
+                                    <ul
+                                        v-if="item.children.length > 0"
+                                        class="mt-2 flex list-[circle] flex-col gap-2 pl-5"
+                                    >
+                                        <li
+                                            v-for="(child, childIndex) in item.children"
+                                            :key="childIndex"
+                                        >
+                                            <ChangeText :text="child" />
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </template>
+                    </div>
+                </details>
             </li>
         </ul>
 

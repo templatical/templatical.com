@@ -123,6 +123,7 @@ const de: MessageSchema = {
             copyAriaLabel: 'Installationsbefehl kopieren',
             frameworkNote:
                 'Funktioniert in React, Svelte, Angular, Vue und Vanilla JS — ein init()-Aufruf, keine Runtime-Dependencies.',
+            stableLaunch: 'Templatical 1.0: was sich geändert hat und wie Sie aktualisieren →',
             countdownLaunch: 'Neu: Countdown-Blöcke →',
             badges: [
                 'TypeScript-first',
@@ -265,7 +266,7 @@ const de: MessageSchema = {
             kit: [
                 {
                     name: 'createHttpTranslationProvider',
-                    body: 'Die Browser-Hälfte einer dokumentierten HTTP-Route, POST /templates/{template}/translate.',
+                    body: 'Die Browser-Hälfte einer dokumentierten HTTP-Route, POST /templates/{template}/ai/translate.',
                 },
                 {
                     name: 'translateFields',
@@ -425,7 +426,7 @@ const de: MessageSchema = {
             outcome:
                 'Gemeinsames Bearbeiten live, auf Ihrem eigenen Echtzeit-Transport und Vorlagenspeicher.',
             features: [
-                'join, submit und operationsAfter bilden den Vertrag; acquireLock, renewLock und releaseLock ergänzen Block-Sperren',
+                'join, submit, operationsAfter und locks bilden den Vertrag; locks enthält acquire, renew und release oder ist false, wenn es keine Block-Sperren gibt',
                 'Ihr Backend wendet jeden Batch mit applyOperations aus @templatical/types an, derselben Engine, die der Editor nutzt',
                 'Ein erneut gesendeter Batch mit bekannter batchId antwortet mit seiner Revision und wendet nichts an, sodass Wiederholungen sicher sind',
                 'Rückgängig und Wiederholen senden inverse Operationen; ein Schritt, den die Änderung einer anderen Person überholt hat, wird mit einem Hinweis übersprungen',
@@ -489,8 +490,8 @@ const de: MessageSchema = {
                 'Der Editor sieht aus wie Ihr Produkt, und jeder neue Block startet markenkonform.',
             features: [
                 '27 OKLch-Design-Tokens für jede Oberfläche',
-                'Light- und Dark-Theme-Overrides über denselben theme.dark-Schlüssel',
-                'Eigene Schriften via --tpl-font-sans und --tpl-font-mono',
+                'Light- und Dark-Theme-Overrides über denselben themeOverrides.dark-Schlüssel',
+                'Eigene Schriften über themeOverrides.fontFamily, das Token --tpl-user-font-family',
                 'Tailwind 4 mit `tpl:`-Prefix — kein Preflight, keine Style-Leaks',
                 'Standards pro Blocktyp: button, divider, spacer, image, social',
                 'Vorlagenstandards: Breite, Hintergrund, Schriftfamilie',
@@ -551,7 +552,7 @@ const de: MessageSchema = {
             eyebrow: 'Assets',
             title: 'Ihren eigenen Medienbrowser einbinden',
             description:
-                'Ein einziger onRequestMedia-Hook lässt den Editor Ihren Medienbrowser öffnen — S3, Cloudinary, Ihr eigenes CMS, alles. Kein Anbieter-Speicher, keine Asset-Egress-Gebühren, kein Lock-in.',
+                'Ein einziger media.onRequest-Hook lässt den Editor Ihren Medienbrowser öffnen — S3, Cloudinary, Ihr eigenes CMS, alles. Kein Anbieter-Speicher, keine Asset-Egress-Gebühren, kein Lock-in.',
             outcome: 'Nutzen Sie die Asset-Pipeline, die Sie ohnehin betreiben — durchgängig.',
             features: [
                 'Ein async-Hook gibt { url, alt } zurück — beliebiges Backend',
@@ -649,7 +650,7 @@ const de: MessageSchema = {
                 'template-tools strings export und strings import tauschen die Texte einer Sprache als JSON mit einem Translation-Management-System aus; XLIFF und CSV werden nicht unterstützt',
                 'Die Importer für Beefree, Unlayer und Topol übernehmen die Sprachen der Quelle',
                 'Kommentare speichern ihre Sprache; der Versionsverlauf gilt pro Vorlage, und die Spaltenstruktur kann sich zwischen Sprachen nicht unterscheiden',
-                'Die Sprache der Editor-Oberfläche, init({ locale }), ist unabhängig von den Sprachen der Vorlage',
+                'Die Sprache der Editor-Oberfläche, init({ uiLocale }), ist unabhängig von den Sprachen der Vorlage',
             ],
             docsLabel: 'Guide zu lokalisierten Vorlagen',
         },
@@ -701,7 +702,7 @@ const de: MessageSchema = {
                 'Bei jeder Mutation false übergeben, und der Editor blendet dieses Bedienelement aus, statt es zu deaktivieren',
                 'Ordner kommen als flache Liste zurück — die UI verschachtelt sie über `parentId`',
                 'Mitgelieferter browserlokaler Provider für Demos — eine Zeile, kein Backend',
-                '`onRequestMedia` ist eine eigene Schnittstelle, nicht dieser Speicher — sind beide gesetzt, gewinnt der Callback',
+                '`media.onRequest` ist eine eigene Schnittstelle, nicht dieser Speicher — sind beide gesetzt, gewinnt der Callback',
             ],
             docsLabel: 'Medien-Referenz',
         },
@@ -993,7 +994,7 @@ const de: MessageSchema = {
                     },
                     storage: {
                         label: 'Bildspeicher',
-                        us: 'Ihrer. Der Editor ruft Ihren onRequestMedia-Hook auf.',
+                        us: 'Ihrer. Der Editor ruft Ihren media.onRequest-Hook auf.',
                         them: 'Unbegrenzt, von ihnen gehostet; eigener Cloud-Speicher in höheren Tarifen',
                     },
                     frameworks: {
@@ -1400,7 +1401,7 @@ const de: MessageSchema = {
                     },
                     storage: {
                         label: 'Bildspeicher',
-                        us: 'Ihrer. Der Editor ruft Ihren onRequestMedia-Hook auf.',
+                        us: 'Ihrer. Der Editor ruft Ihren media.onRequest-Hook auf.',
                         them: '30 GB kostenlos, 200 GB in Startup, ab Business unbegrenzt',
                     },
                     hosting: {
@@ -1695,7 +1696,7 @@ const de: MessageSchema = {
                     assets: {
                         label: 'Asset-Verwaltung',
                         them: 'Gehosteter File Manager in jedem Tarif; eigener Speicher dahinter in Bezahltarifen; ein eigener Picker statt deren UI erfordert den Tarif ab 3.000 $/Monat',
-                        us: 'Eine eingebaute Medien-Bibliothek auf jedem Speicher, den Sie anbinden, oder Ihr eigener Picker über den onRequestMedia-Hook — in jeder Ausbaustufe',
+                        us: 'Eine eingebaute Medien-Bibliothek auf jedem Speicher, den Sie anbinden, oder Ihr eigener Picker über den media.onRequest-Hook — in jeder Ausbaustufe',
                     },
                     scope: {
                         label: 'Umfang',
@@ -1917,7 +1918,7 @@ const de: MessageSchema = {
             },
             branding: {
                 question: 'Muss ich „Powered by Templatical" anzeigen?',
-                answer: 'Nein. Der Editor zeigt standardmäßig einen kleinen Footer-Credit an, der jedoch opt-out ist — übergeben Sie branding: false an init(), um ihn auszublenden. Es gibt kein erzwungenes Header-Logo oder andere Branding-Elemente in der Editor-UI.',
+                answer: 'Nein. Der Editor zeigt standardmäßig einen kleinen Footer-Credit an, der jedoch opt-out ist — setzen Sie chrome.branding in init() auf false, um ihn auszublenden. Es gibt kein erzwungenes Header-Logo oder andere Branding-Elemente in der Editor-UI.',
             },
             frameworks: {
                 question: 'Welche Frameworks werden unterstützt?',
@@ -1975,7 +1976,7 @@ const de: MessageSchema = {
             eyebrow: 'Changelog',
             headline: 'Was veröffentlicht wurde — und wann',
             subheadline:
-                'Jedes Release steht hier mit den Paketen, die es verändert hat — alle Pakete teilen sich eine Versionsnummer.',
+                'Die neuesten Releases der aktuellen Hauptversion, jeweils mit den Paketen, die sie verändert haben — alle Pakete teilen sich eine Versionsnummer.',
         },
         levels: {
             major: 'Breaking',
@@ -1987,7 +1988,8 @@ const de: MessageSchema = {
             gap: '{count} Tage',
         },
         cadence: {
-            summary: '{releases} Releases in {days} Tagen',
+            summary: '{releases} Releases in {days}',
+            spanDays: '{count} Tag | {count} Tagen',
             label: 'Release-Takt: {releases} Releases zwischen {first} und {last}.',
             dayOne: '{date} — 1 Release',
             dayMany: '{date} — {count} Releases',
@@ -1995,12 +1997,19 @@ const de: MessageSchema = {
         emptyVersion:
             'Keine für Nutzer sichtbaren Änderungen — veröffentlicht, damit alle Pakete auf derselben Version bleiben.',
         versionNotes: 'Vollständige Notizen zu {version} lesen',
-        showingLatest: 'Die {count} neuesten Releases.',
+        showChanges: 'Die Änderung anzeigen | Die {count} Änderungen anzeigen',
+        showDetails: 'Details anzeigen',
+        showingLatest:
+            'Das neueste Release von {major}.x. | Die {count} neuesten Releases von {major}.x.',
+        archive: {
+            lead: 'Frühere Releases stehen auf den Archivseiten der Dokumentation:',
+            link: 'Releases {major}.x',
+        },
         fullHistory: {
             eyebrow: 'Alle Releases',
             headline: 'Suchen Sie eine ältere Version?',
             description:
-                'Das Changelog in der Dokumentation enthält die vollständige Historie bis zum ersten Release, jeweils mit den kompletten Notizen.',
+                'Das Changelog in der Dokumentation führt jedes Release mit den kompletten Notizen: die aktuelle Hauptversion auf der Hauptseite, frühere Hauptversionen auf ihren Archivseiten.',
             docsCta: 'Vollständiges Changelog',
             releasesCta: 'GitHub Releases',
         },
@@ -2009,6 +2018,112 @@ const de: MessageSchema = {
             description:
                 'Die Release-Daten konnten beim Erstellen dieser Seite nicht geladen werden. Das vollständige Changelog finden Sie jederzeit in der Dokumentation.',
             cta: 'Changelog in der Dokumentation öffnen',
+        },
+    },
+    releaseV1: {
+        meta: {
+            title: 'Templatical 1.0: Release und Upgrade-Anleitung — Templatical',
+            description:
+                'Templatical 1.0 ist das erste stabile Release des Open-Source-E-Mail-Editor-SDKs. Ab 1.0 kommt eine inkompatible Änderung nur in einem Major-Release. Was sich nach Bereich geändert hat und wie Sie von 0.x aktualisieren.',
+        },
+        hero: {
+            eyebrow: 'Release',
+            headline: 'Templatical 1.0: das erste stabile Release',
+            subheadline:
+                'Alle Templatical-Pakete gehen gemeinsam auf 1.0.0. Ab 1.0 folgt Templatical der semantischen Versionierung: Eine inkompatible Änderung an der öffentlichen API kommt nur in einem Major-Release.',
+            releasedOn: 'Veröffentlicht am {date}.',
+        },
+        links: {
+            migration: 'Migration von 0.x auf 1.0',
+            versioning: 'Versionierungsrichtlinie',
+            agentSkill: 'Templatical Agent Skill',
+        },
+        semver: {
+            headline: 'Was 1.0 bedeutet: semantische Versionierung',
+            lead: 'Die Versionierungsrichtlinie legt die öffentliche API fest und was jede Art von Release daran ändern darf.',
+            points: [
+                'Nur ein Major-Release (2.0.0) entfernt oder benennt Öffentliches um, macht ein Feld oder einen Parameter verpflichtend oder ändert einen Standardwert oder ein dokumentiertes Verhalten.',
+                'Ein Minor-Release (1.1.0) ergänzt Exporte, Optionen, Events, Befehle, Theme-Tokens und Blocktypen sowie Qualitätsregeln mit dem Schweregrad warning oder info.',
+                'Ein Patch-Release (1.0.1) behebt Fehler und korrigiert die Dokumentation.',
+                'Alle Templatical-Pakete erscheinen mit derselben Versionsnummer, auch wenn sich nur eines davon geändert hat.',
+                'Die öffentliche API umfasst die Paket-Einstiegspunkte und ihre Typen, die init()-Optionen und die Editor-Instanz, das gespeicherte Template-JSON, das Operations-Protokoll, die CLI und ihre JSON-Ausgabe, die Theme-Tokens --tpl-user-*, die IDs der Qualitätsregeln, das KI-Protokoll und die Fehlercodes. Nicht dazu gehören die internen Einstiegspunkte, CSS-Klassen, das DOM des Editors und das genaue Markup, das der Renderer ausgibt.',
+                'Ein Release, das die Bedeutung eines gespeicherten Feldes ändert, bringt einen Migrationsschritt mit, und jeder Einstiegspunkt, der gespeicherte Inhalte lädt, migriert sie beim Laden.',
+            ],
+            licence: 'Templatical ist Open Source: Jedes Paket steht unter der MIT-Lizenz.',
+        },
+        changes: {
+            headline: 'Was sich in 1.0 geändert hat, nach Bereich',
+            lead: '1.0 bündelt die inkompatiblen Änderungen, die für das Major-Release zurückgehalten wurden. Jeder Bereich nennt seine wichtigsten Umbenennungen; die Migrationsanleitung ordnet jede Änderung vom alten dem neuen Namen zu.',
+            renamesLabel: 'Umbenannte APIs',
+            becomes: 'wird zu',
+            source: 'Jeder Eintrag in 1.0 mit den Paketen, die er geändert hat, steht im',
+            sourceLink: 'Docs-Changelog zu 1.0.0.',
+        },
+        areas: {
+            templates: {
+                title: 'Gespeicherte Templates und Schemaversionen',
+                body: 'Templates tragen ein verpflichtendes schemaVersion. Editor, Renderer, Linter und CLI migrieren vor 1.0 gespeicherte Inhalte beim Laden, sodass ältere Templates weiterhin laden und rendern, und Inhalte, die ein neueres SDK geschrieben hat, werden abgelehnt statt erraten. Die Migration schreibt außerdem zwei umbenannte Blockfelder um: Aus verticalAlign middle eines Section-Heros wird center, und aus backgroundColor eines Countdowns wird digitBackgroundColor. Code, der gespeichertes JSON ohne das SDK liest, sieht beide Formen, bis jedes Template erneut gespeichert ist, oder führt es zuerst durch migrateTemplate().',
+            },
+            tables: {
+                title: 'Rich-Text-Tabellenzellen und Spaltenspannen',
+                body: 'Eine Tabellenzelle enthält Inline-HTML: fett, kursiv, Links, Farben und Merge-Tags, bearbeitet mit den Inline-Werkzeugen der Absatz-Toolbar. Zellen können über colSpan mehrere Spalten überspannen. Vor 1.0 gespeicherte Zellen werden beim Laden umgewandelt und zeigen denselben Text.',
+            },
+            editorOptions: {
+                title: 'Editor-Optionen',
+                body: 'Optionen für die Oberfläche des Editors sind nach ihr benannt: uiLocale und setUiTheme setzen Sprache und Theme der Oberfläche, während getLocale und setLocale die Inhaltssprache des Templates bleiben. Theme-Anpassungen heißen themeOverrides. Der Credit, der Hinweis für kleine Bildschirme und die mobilen Overrides liegen unter chrome, der Callback für die Medienauswahl unter media und der Callback für entfernte Änderungen unter collaboration. Aus get des Versionsverlauf-Providers wird getContent, lint false ersetzt das disabled-Flag, und aus darkModeToggle im Header wird darkPreviewToggle.',
+            },
+            theming: {
+                title: 'Theme-Tokens',
+                body: 'Jedes Theme-Token, das auf -light endete, endet jetzt auf -subtle, und die passenden ThemeOverrides-Schlüssel folgen, für primary, secondary, success, warning, danger und border. Die Farben bleiben gleich. themeOverrides nimmt außerdem Schlüssel für Radius, Schriftfamilie, Schatten, Ring, Overlay und Übergänge an.',
+            },
+            errors: {
+                title: 'Fehler',
+                body: 'SdkError und ThrottledError nehmen ein Options-Objekt, und statt der Getter isNotFound, isUnauthorized und isServerError prüfen Sie statusCode. Ablehnungen, die Editor, Renderer, Importer und Provider als einfachen Error geworfen haben, sind jetzt ein SdkError mit einem Code wie container_not_found, not_ready, render_unavailable oder invalid_source.',
+            },
+            core: {
+                title: 'Core-API',
+                body: 'Die Platzierungsmethoden von Core nehmen ein Objekt: addBlock, moveBlock, createAndAddBlock und duplicateBlock nehmen ein parent und einen index, und findBlockLocation gibt beide zurück. Löschen heißt durchgehend delete: Aus removeBlock wird deleteBlock, und aus remove bei Kommentaren und gespeicherten Blöcken wird delete. Die dunkle Vorschau der Arbeitsfläche heißt darkPreview, getrennt von uiTheme.',
+            },
+            collaboration: {
+                title: 'Zusammenarbeit und das Operations-Protokoll',
+                body: 'Jeder Operations-Batch trägt schemaVersion und origin (edit, undo, redo, ai oder migration), und Backends setzen und spiegeln beide. Block-Sperren liegen unter einem verpflichtenden Schlüssel locks, dessen acquire, renew und release jeweils ein Zielobjekt nehmen; locks false steht für ein Backend ohne Block-Sperren. Die Ablehnungscodes lock_held und locked_by_others heißen jetzt block_locked und template_locked. Das join eines Providers erhält ein AbortSignal, und ein Mitglied der Zusammenarbeit wird über id geführt.',
+            },
+            ai: {
+                title: 'KI-Protokoll',
+                body: 'Der Session-Header heißt Templatical-Session. Die Übersetzungsroute liegt unter /ai/, aus der Route generate wird chat und aus rewrite-text wird rewrite, und jedes done-Event nennt seine Art: turn, rewrite oder alt. Für den alten Header, die alten Routen und Events gibt es keinen Fallback, deshalb deployen Sie Editor und KI-Backend gemeinsam.',
+            },
+            importers: {
+                title: 'Importer',
+                body: 'Jeder Importer gibt einen gemeinsamen Berichtstyp aus dem types-Paket zurück: Jeder Eintrag hat sourceType, blockType, status und eine optionale note, und customFonts ist immer vorhanden. Importer speichern Farben in einer kanonischen Form, kleingeschriebenes #rrggbb oder rgba(), und die Importer für Beefree und Unlayer nehmen auch JSON-Text an.',
+            },
+            quality: {
+                title: 'Qualitätsprüfungen und die CLI',
+                body: 'Die Kategorien der Lint-Optionen folgen den Präfixen der Regel-IDs (a11y, link, compat), und Überschreibungen pro Regel liegen in einer rules-Map, die nach Regel-ID geordnet ist. Jedes --json-Ergebnis der CLI ist ein Umschlag mit ok, version, data und error, und ok ist genau dann true, wenn der Exit-Code 0 ist. validateTemplate gibt issues mit Regel-ID und Schweregrad zurück.',
+            },
+            packages: {
+                title: 'Pakete und Exporte',
+                body: 'Das Core-Paket deklariert das Reactivity-Paket von Vue als Peer-Abhängigkeit, sodass eine Headless-Installation neben Vue eine einzige Reactivity-Instanz teilt; wer den Editor nutzt, installiert nichts zusätzlich. Die Namen des Social-Blocks verlieren „Icons“, und Helfer, die nur Templaticals eigene Pakete nutzen, liegen in internen Einstiegspunkten, die nicht unter die semantische Versionierung fallen.',
+            },
+        },
+        upgrade: {
+            headline: 'Upgrade von 0.x',
+            skillLead:
+                'Der empfohlene Weg ist der Templatical Agent Skill. Installieren Sie ihn in Ihrem Projekt:',
+            skillUpdate:
+                'Ist er bereits installiert, aktualisieren Sie ihn stattdessen: Eine Kopie von vor 1.0 kennt die Änderungen in 1.0 nicht.',
+            skillPrompt:
+                'Bitten Sie dann Ihren Coding-Agenten, „Templatical auf 1.0 zu aktualisieren“. Der Skill liest die Migrationsanleitung und das Changelog, findet jeden geänderten Namen in Ihrem Code und schlägt die Änderungen mit ihrem Ersatz vor. Er wartet auf Ihre Freigabe, bevor er etwas ändert, und prüft das Ergebnis danach mit dem Typecheck und Build Ihrer App, mit templatical validate an einem Ihrer gespeicherten Templates und mit Ihrem Dev-Server.',
+            rolloutLead:
+                'Der Skill ändert Code. Die Reihenfolge des Rollouts bleibt Ihre Aufgabe, und der Vorschlag des Skills nennt sie. Für ein Team mit eigenem Backend und mehreren Editoren zählt die Reihenfolge:',
+            manual: 'Für ein Upgrade von Hand folgen Sie der Migrationsanleitung: Sie listet jede inkompatible Änderung mit ihrem Ersatz.',
+            steps: [
+                'Installieren Sie alle Templatical-Pakete in derselben 1.x-Version.',
+                'Sichern Sie gespeicherte Templates und gespeicherte Blöcke, bevor 1.0-Code eines davon schreibt: Das erste Speichern durch einen 1.0-Editor oder ein 1.0-Backend migriert ein Template auf schemaVersion 1, und seine Tabellenzellen werden zu Inline-HTML, das ein Editor, Renderer oder eine CLI vor 1.0 als maskiertes Markup anzeigt.',
+                'Mit Zusammenarbeit deployen Sie die Editoren und die Operations-Engine samt Speicher des Backends gemeinsam, zu einer Zeit, in der niemand in einem Editor vor 1.0 bearbeitet. Jede Reihenfolge für sich allein verliert Änderungen.',
+                'Während des Rollouts liest das Backend einen Batch ohne schemaVersion als Version 0 und einen ohne origin als edit. Sobald jeder Editor 1.0 nutzt, lehnt es Batches ab, denen eines davon fehlt.',
+                'Deployen Sie die KI-Routen und den Editor gemeinsam: Das KI-Protokoll hat keinen Fallback für den alten Header, die alten Routen oder done-Events.',
+                'Migrieren Sie gespeicherte Templates nur, wenn etwas sie ohne das SDK liest, etwa ein Backend, das gespeichertes JSON validiert. Andernfalls lassen Sie sie, wie sie gespeichert sind: Das SDK migriert sie im Speicher, und ein Rollback bleibt möglich.',
+            ],
         },
     },
     notFound: {

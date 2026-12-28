@@ -43,6 +43,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { transparentHero: true },
     },
     {
+        // STABLE_RELEASE_PATH in src/lib/v1-release.ts; the home hero links here.
+        path: '/changelog/1-0',
+        component: () => import('./pages/ReleaseV1.vue'),
+        meta: { transparentHero: true },
+    },
+    {
         path: '/alternatives/easy-email-pro',
         component: () => import('./pages/AlternativeEasyEmailPro.vue'),
         meta: { transparentHero: true },

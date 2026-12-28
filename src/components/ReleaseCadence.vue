@@ -60,7 +60,8 @@ function tickHeight(count: number): string {
 const summary = computed(() =>
     t('changelog.cadence.summary', {
         releases: props.cadence.releases,
-        days: props.cadence.spanDays,
+        // Plural on its own: a window that just started a major can span one day.
+        days: t('changelog.cadence.spanDays', props.cadence.spanDays),
     }),
 );
 

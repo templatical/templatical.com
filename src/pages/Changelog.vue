@@ -8,14 +8,15 @@ import SiteEyebrow from '@/components/SiteEyebrow.vue';
 import SiteText from '@/components/SiteText.vue';
 import { useChangelog } from '@/composables/useChangelog';
 import { usePageMeta } from '@/composables/usePageMeta';
+import { currentMajor } from '@/lib/changelog-window';
 import { buildCadence, daysBetween, spineGapRem } from '@/lib/releaseTimeline';
-import { URLS } from '@/lib/urls';
+import { URLS, changelogArchiveUrl } from '@/lib/urls';
 import { ChevronRight } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
-const { versions, isUnavailable } = useChangelog();
+const { versions, isUnavailable, earlierMajors } = useChangelog();
 
 usePageMeta('changelog.meta.title', 'changelog.meta.description');
 
@@ -42,9 +43,11 @@ const entries = computed(() =>
     }),
 );
 
-const showingLatest = computed(() =>
-    t('changelog.showingLatest', { count: versions.value.length }),
-);
+/** Plural: a window of one, right after a major ships, reads "the latest 1.x release". */
+const showingLatest = computed(() => {
+    const count = versions.value.length;
+    return t('changelog.showingLatest', { count, major: currentMajor(versions.value) ?? 0 }, count);
+});
 </script>
 
 <template>
@@ -132,6 +135,24 @@ const showingLatest = computed(() =>
 
                     <p class="mt-12 text-sm/7 text-neutral-500 tabular-nums dark:text-neutral-400">
                         {{ showingLatest }}
+                    </p>
+                    <!--
+                        Derived from the majors the window hid, so it appears only once an
+                        earlier major exists: absent before 1.0, one link per major after.
+                    -->
+                    <p
+                        v-if="earlierMajors.length"
+                        class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm/7 text-neutral-500 dark:text-neutral-400"
+                    >
+                        <span>{{ t('changelog.archive.lead') }}</span>
+                        <a
+                            v-for="major in earlierMajors"
+                            :key="major"
+                            :href="changelogArchiveUrl(major)"
+                            rel="noopener noreferrer"
+                            class="font-medium text-primary-text underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            >{{ t('changelog.archive.link', { major }) }}</a
+                        >
                     </p>
                 </div>
             </SiteContainer>

@@ -383,16 +383,16 @@ const german = await editor.toMjml({ locale: 'de' })`,
                 code: `const editor = await init({
   container: '#editor',
   uiTheme: 'auto',
-  theme: {
-    '--tpl-color-primary':    '#0d9488',
-    '--tpl-color-accent':     '#0ea5e9',
-    '--tpl-color-background': '#ffffff',
-    '--tpl-radius':           '10px',
-    '--tpl-font-sans':        'Inter, system-ui, sans-serif',
+  themeOverrides: {
+    primary:    '#0d9488',
+    secondary:  '#0ea5e9',
+    bg:         '#ffffff',
+    radius:     '10px',
+    fontFamily: 'Inter, system-ui, sans-serif',
     dark: {
-      '--tpl-color-primary':    '#22d3ee',
-      '--tpl-color-accent':     '#a78bfa',
-      '--tpl-color-background': '#0b1220',
+      primary:   '#22d3ee',
+      secondary: '#a78bfa',
+      bg:        '#0b1220',
     },
   },
 })`,
@@ -442,12 +442,12 @@ const german = await editor.toMjml({ locale: 'de' })`,
   shadowDom: true,
 
   // To project your brand across the shadow boundary, set
-  // --tpl-user-* CSS variables on the container (or any ancestor).
-  // They inherit through the shadow root.
-  theme: {
-    '--tpl-user-color-primary': '#0d9488',
-    '--tpl-user-font-sans':     'Inter, system-ui, sans-serif',
-    '--tpl-user-radius':        '10px',
+  // themeOverrides, or --tpl-user-* CSS variables on the container
+  // (or any ancestor): they inherit through the shadow root.
+  themeOverrides: {
+    primary:    '#0d9488',
+    fontFamily: 'Inter, system-ui, sans-serif',
+    radius:     '10px',
   },
 })`,
     },
@@ -465,23 +465,23 @@ const german = await editor.toMjml({ locale: 'de' })`,
   // Powered by the optional peer @templatical/quality.
   // Lazy-loaded on first use
   lint: {
-    accessibility: {
-      // Per-rule severity overrides — 'error' | 'warning' | 'info' | 'off'.
-      rules: {
-        'a11y.img-missing-alt':          'error',
-        'a11y.img-alt-is-filename':      'warning',
-        'a11y.link-target-blank-no-rel': 'off',
-      },
+    // Per-rule severity overrides — 'error' | 'warning' | 'info' | 'off'.
+    rules: {
+      'a11y.img-missing-alt':          'error',
+      'a11y.img-alt-is-filename':      'warning',
+      'a11y.link-target-blank-no-rel': 'off',
+    },
+    a11y: {
       thresholds: {
         minFontSize:      16,
         minTouchTargetPx: 44,
       },
     },
-    links: {
+    link: {
       nonProductionHosts: ['*.staging.*', '*.preview.*'],
     },
     // Set any linter to false to skip it entirely — e.g. structure: false.
-    // Or set disabled: true to disable all lint checks.
+    // Or pass lint: false to skip every check and never load the package.
   },
 })`,
     },
@@ -519,16 +519,18 @@ await init({
         features: tm('features.mediaLibrary.features') as string[],
         code: `const editor = await init({
   container: '#editor',
-  // Editor calls onRequestMedia when the user picks an image —
+  // Editor calls media.onRequest when the user picks an image —
   // open your own asset browser (S3, Cloudinary, your CMS, etc.)
   // and resolve with { url, alt } — or null on cancel.
-  async onRequestMedia({ accept } = {}) {
-    const picked = await openAssetBrowser({
-      accept,                 // e.g. ['images']
-      endpoint: '/api/assets',
-    })
-    if (!picked) return null
-    return { url: picked.url, alt: picked.alt }
+  media: {
+    async onRequest({ accept } = {}) {
+      const picked = await openAssetBrowser({
+        accept,                 // e.g. ['images']
+        endpoint: '/api/assets',
+      })
+      if (!picked) return null
+      return { url: picked.url, alt: picked.alt }
+    },
   },
 })`,
     },
@@ -644,8 +646,8 @@ await editor.load('tpl_123')`,
       fetch(\`/api/templates/\${templateId}/versions\`).then((r) => r.json()),
 
     // A listed version can omit content as a cache hint — the editor
-    // calls get() the first time it's opened, then caches the result.
-    get: (templateId, versionId) =>
+    // calls getContent() the first time it's opened, then caches the result.
+    getContent: (templateId, versionId) =>
       fetch(\`/api/templates/\${templateId}/versions/\${versionId}\`)
         .then((r) => r.json())
         .then((v) => v.content),
@@ -669,7 +671,7 @@ await editor.load('tpl_123')`,
                 code: `const versionHistory = {
   list: (templateId) =>
     fetch(\`/api/templates/\${templateId}/versions\`).then((r) => r.json()),
-  get: (templateId, versionId) =>
+  getContent: (templateId, versionId) =>
     fetch(\`/api/templates/\${templateId}/versions/\${versionId}\`)
       .then((r) => r.json())
       .then((v) => v.content),
@@ -681,7 +683,7 @@ await editor.load('tpl_123')`,
   // No atomic restore endpoint either. Compose it from methods you
   // already have: fetch the old content, then save it as current.
   restore: async (templateId, versionId) => {
-    const content = await versionHistory.get(templateId, versionId)
+    const content = await versionHistory.getContent(templateId, versionId)
     return templates.save(templateId, { content })
   },
 }
@@ -812,24 +814,29 @@ const editor = await init({
         headers: { 'X-Session-Id': sessionId },
       }),
 
-    // Optional together: without them the editor takes no locks.
-    acquireLock: (templateId, blockId) =>
-      api(\`/api/templates/\${templateId}/locks\`, {
-        method: 'POST',
-        headers: { 'X-Session-Id': sessionId },
-        body: JSON.stringify({ blockId }),
-      }),
-    renewLock: (templateId, blockId) =>
-      api(\`/api/templates/\${templateId}/locks/\${blockId}\`, {
-        method: 'PUT',
-        headers: { 'X-Session-Id': sessionId },
-      }),
-    releaseLock: async (templateId, blockId) => {
-      await fetch(\`/api/templates/\${templateId}/locks/\${blockId}\`, {
-        method: 'DELETE',
-        headers: { 'X-Session-Id': sessionId },
-        keepalive: true,
-      })
+    // Required: block locks, or false for none. locale is the language a
+    // lock covers; absent or null is the default language and structure.
+    locks: {
+      acquire: ({ templateId, blockId, locale }) =>
+        api(\`/api/templates/\${templateId}/locks\`, {
+          method: 'POST',
+          headers: { 'X-Session-Id': sessionId },
+          body: JSON.stringify({ blockId, locale }),
+        }),
+      renew: ({ templateId, blockId, locale }) =>
+        api(\`/api/templates/\${templateId}/locks/\${blockId}\`, {
+          method: 'PUT',
+          headers: { 'X-Session-Id': sessionId },
+          body: JSON.stringify({ locale }),
+        }),
+      release: async ({ templateId, blockId, locale }) => {
+        await fetch(\`/api/templates/\${templateId}/locks/\${blockId}\`, {
+          method: 'DELETE',
+          headers: { 'X-Session-Id': sessionId },
+          body: JSON.stringify({ locale }),
+          keepalive: true,
+        })
+      },
     },
   },
 })
@@ -857,7 +864,8 @@ await editor.load('tpl_123')`,
     operationsAfter: (templateId, revision) =>
       api(\`/api/templates/\${templateId}/operations?after=\${revision}\`),
 
-    // No acquireLock, renewLock or releaseLock: the editor takes no locks.
+    // No block locks: the editor takes none. The key is required.
+    locks: false,
   },
 })`,
             },
@@ -953,8 +961,8 @@ const editor = await init({
   localization: { locales: ['en', 'de'], doNotTranslate: ['Acme'] },
 
   // Optional: the AI kit's provider for its documented route,
-  // POST /api/templates/{template}/translate on your backend.
-  translation: createHttpTranslationProvider({ url: '/api' }),
+  // POST /api/templates/{template}/ai/translate on your backend.
+  translation: createHttpTranslationProvider({ baseUrl: '/api' }),
 })`,
             },
             {
@@ -968,7 +976,7 @@ const editor = await init({
 // Any AiModelAdapter, such as the one on the AI section's tab.
 import { model } from './model'
 
-// Mount at POST /templates/{template}/translate, after your own
+// Mount at POST /templates/{template}/ai/translate, after your own
 // authentication and authorization.
 export async function handleTranslation(request) {
   try {
