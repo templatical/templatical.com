@@ -195,8 +195,8 @@ importers:
         specifier: ^4.8.2
         version: 4.8.2
       '@templatical/ai-kit':
-        specifier: ^0.67.8
-        version: 0.67.8
+        specifier: ^0.67.10
+        version: 0.67.10
       '@unhead/vue':
         specifier: 3.5.5
         version: 3.5.5(@oxc-project/types@0.164.0)(lightningcss@1.33.0)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))(vue@3.5.48(typescript@6.0.3))
@@ -232,8 +232,8 @@ importers:
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))
       '@templatical/types':
-        specifier: ^0.67.8
-        version: 0.67.8
+        specifier: ^0.67.10
+        version: 0.67.10
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -564,8 +564,8 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@templatical/ai-kit@0.67.8':
-    resolution: {integrity: sha512-N6yU7F8aeGWYtrptjZDl0Jx0J69TlApyVxLSdJLI6mufHUJDJgG7fDfH7YtV+sWS7NZaMR0GEkxz2D5Zl5K8pw==}
+  '@templatical/ai-kit@0.67.10':
+    resolution: {integrity: sha512-uXAPrHW6xaS30r6iKG6/jVid73+1p/vUPIuctLCJxMlsAYWvm2VOFyzN2AzHO2tP0QN0nSrQEHeHY/D8bRzQWg==}
     peerDependencies:
       '@anthropic-ai/sdk': ^1
       ai: ^7
@@ -578,8 +578,8 @@ packages:
       openai:
         optional: true
 
-  '@templatical/types@0.67.8':
-    resolution: {integrity: sha512-CwaZSAlQLlMXHRLAfXSOKbd9LYx4usHTz2QLl1XXLZwt3WSioEpPU8Px0w3n9yIQ0H1pKNhUyBbzNnlIyAXCLA==}
+  '@templatical/types@0.67.10':
+    resolution: {integrity: sha512-bB30SeGq8lgVJycf7QSImDf5EyxS3Al1j575TI6bimT1g9UauWJh8VewdctNfR/bFNO1dYIkcA3DlaCyRnYrOw==}
     peerDependencies:
       liquidjs: ^10.30.1
     peerDependenciesMeta:
@@ -1833,13 +1833,13 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
 
-  '@templatical/ai-kit@0.67.8':
+  '@templatical/ai-kit@0.67.10':
     dependencies:
-      '@templatical/types': 0.67.8
+      '@templatical/types': 0.67.10
     transitivePeerDependencies:
       - liquidjs
 
-  '@templatical/types@0.67.8': {}
+  '@templatical/types@0.67.10': {}
 
   '@types/chai@5.2.3':
     dependencies:
