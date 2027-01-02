@@ -14,7 +14,7 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@lucide/vue": "^1.96.0",
+    "@lucide/vue": "^1.97.0",
     "@shikijs/langs": "^4.8.2",
     "@shikijs/themes": "^4.8.2",
     "@templatical/ai-kit": "^0.67.8",
